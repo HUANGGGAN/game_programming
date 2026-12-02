@@ -5,7 +5,6 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PlayerData", menuName = "Game/Player Data")]
 public class PlayerData : ScriptableObject
 {
-    public int currentScore;
     public int money;
     public int killCount;
     public int uniqueWeapon => acquiredWeapons.Count;
@@ -27,36 +26,25 @@ public class PlayerData : ScriptableObject
     public float currentHealth;
     public float maxHealth = 100f;
     public int currentMP;
-    public int maxMP = 200;
+    public int maxMP = 250;
+    public float initialMaxHealth = 100f;
+    public int initialMaxMP = 250;
 
-    public event Action OnScoreChanged;
     public event Action OnMoneyChanged;
 
-    public void AddScore(int amount)
-    {
-        currentScore += amount;
-        OnScoreChanged?.Invoke();
-    }
 
     public void Reset()
     {
         killCount = 0;
-        maxHealth = 100f;
-        maxMP = 250;
+        maxHealth = initialMaxHealth;
+        maxMP = initialMaxMP;
         acquiredWeapons.Clear();
-        currentScore = 0;
         money = 0;
         currentHealth = maxHealth;
         currentMP = maxMP;
-        OnScoreChanged?.Invoke();
         OnMoneyChanged?.Invoke();
     }
 
-    public void SetScore(int amount)
-    {
-        currentScore = amount;
-        OnScoreChanged?.Invoke();
-    }
 
     public void AddMoney(int amount)
     {

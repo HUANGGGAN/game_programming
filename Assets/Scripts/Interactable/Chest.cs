@@ -4,6 +4,33 @@ using UnityEngine.UI;
 
 public class Chest : Interactable
 {
+    [SerializeField, Tooltip("Globally unique ID for a map chest under MapObjectsRoot.")]
+    private string chestID;
+    public string ChestID => chestID;
+    public bool IsOpened => completed;
+    private MapObjectLoadManager progressManager;
+    private bool restoredMapState;
+
+    public void RestoreMapState(MapObjectLoadManager manager)
+    {
+        progressManager = manager;
+        if (!manager.TryGetChest(chestID, out MapObjectLoadManager.ChestProgress saved)) return;
+        restoredMapState = true;
+        if (saved == MapObjectLoadManager.ChestProgress.Opened)
+        {
+            completed = true;
+            gameObject.SetActive(false);
+            return;
+        }
+        // An interrupted opening resumes as Closed, without consuming another key.
+        state = saved == MapObjectLoadManager.ChestProgress.Locked ? ChestState.Locked : ChestState.Closed;
+    }
+
+    private void SaveMapProgress(MapObjectLoadManager.ChestProgress progress)
+    {
+        if (progressManager != null) progressManager.SaveChest(chestID, progress);
+    }
+
     public enum ChestState { Locked, Closed, Opening }
 
     [SerializeField] private ItemSO requiredKey;
@@ -32,6 +59,7 @@ public class Chest : Interactable
 
     private void Awake()
     {
+        if (restoredMapState) return;
         state = requiredKey != null ? ChestState.Locked : ChestState.Closed;
     }
 
@@ -74,6 +102,7 @@ public class Chest : Interactable
             if (inventoryUI == null || !inventoryUI.RemoveItemAmount(requiredKey, 1))
                 return false;
             state = ChestState.Closed;
+            SaveMapProgress(MapObjectLoadManager.ChestProgress.Closed);
         }
 
         openingPlayer = InteractionPlayer;
@@ -152,6 +181,7 @@ public class Chest : Interactable
             return;
 
         completed = true;
+        SaveMapProgress(MapObjectLoadManager.ChestProgress.Opened);
         int dropCount = 1;
         ItemSO selectedItem = isRandom
             ? itemDatabase.GetRandomDrop(itemDrops, categoryDrops, out dropCount) : item;

@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b6488aca3fcb5431bda63db970803b0, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
-  currentScore: 0
   money: 0
+  killCount: 0
+  acquiredWeapons: []
   currentHealth: 100
   maxHealth: 100
   currentMP: 100
-  maxMP: 200
+  maxMP: 250
+  initialMaxHealth: 100
+  initialMaxMP: 250

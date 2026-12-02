@@ -2,6 +2,33 @@ using UnityEngine;
 
 public class PickableItem : Interactable
 {
+    [SerializeField, Tooltip("Globally unique ID for a map-placed pickup under MapObjectsRoot. Leave blank on spawned loot prefabs.")]
+    private string pickableItemID;
+    public string PickableItemID => pickableItemID;
+    private MapObjectLoadManager progressManager;
+    protected virtual bool MapTrapTriggered { get => false; set { } }
+
+    public void RestoreMapState(MapObjectLoadManager manager)
+    {
+        progressManager = manager;
+        if (!manager.TryGetPickup(pickableItemID, out MapObjectLoadManager.PickupState saved)) return;
+        count = saved.remaining;
+        MapTrapTriggered = saved.trapTriggered;
+        if (count <= 0) gameObject.SetActive(false);
+    }
+
+    // Used by Choose without granting an item or replaying pickup events/traps.
+    public void MarkPickedUpForMap()
+    {
+        count = 0;
+        SaveMapProgress();
+    }
+
+    protected void SaveMapProgress()
+    {
+        if (progressManager != null) progressManager.SavePickup(pickableItemID, count, MapTrapTriggered);
+    }
+
     public event System.Action<PickableItem> PickedUp;
     [SerializeField] private ItemSO item;
     [SerializeField] private int count = 1;
@@ -73,6 +100,7 @@ public class PickableItem : Interactable
             return false;
 
         count -= givenCount;
+        SaveMapProgress();
         PickedUp?.Invoke(this);
         if (count > 0)
             return true;

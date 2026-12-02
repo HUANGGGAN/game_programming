@@ -127,7 +127,7 @@ public class InventoryManager : MonoBehaviour
     {
         if (inventoryMenuPanel != null && StateManager.Instance.IsGameplay &&
             StateManager.Instance.RequestState(GameState.Inventory))
-            Tutorial.RequestTutorial("inventory-basics", "This is your inventory.\nDouble Click: Equip/Unequip\nRight Click: Split");
+            Tutorial.RequestTutorial("inventory-basics", "Double Click: Equip/Unequip\nRight Click: Split");
     }
 
     public void CloseInventory()

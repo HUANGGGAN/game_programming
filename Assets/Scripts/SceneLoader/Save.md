@@ -1,33 +1,56 @@
-# Reset
+# Saved objects
 
-Make Tutorial.cs record those tutorial already read in Scriptable Object(TutorialSO), so it does not appear again in different scene.
-
-So, for those scriptable objects, we might need to save them when Return to Main Menu, but reset them for a new game.
-
+These 8 SO are what we only saved now.
+- GameplaySaveSO
 - TutorialSO
 - DecompositionInventorySO
 - InventorySO
 - PlayerData
+- TutorialDecompositionInventorySO
+- TutorialInventorySO
+- TutorialPlayerData
 
-For player state
+Before we mentioned:
+
+### Player state
 - Handle quitting during boss fight, simply end the boss fight
 - Player's position, player will respawn at home(we will do this first)
 
-For thing we will do later(we might give them ID or even stages)
+This remains the same.
+
+
+### Map changable objects
 - Puzzles
 - PickableItems or Chests
 - Boss defeated
 
-For other Enemy or DropItems in pool, just let them disappear
+We will make a MapObjectLoadManager.cs to manage them.
 
-Create another scriptable objects that save data in gameplay, but for now, only a isSaved is needed.
+### Anything in Pool
+For other Enemy or DropItems in pool, let them disappear
 
-# Resume game button
+This remains the same.
 
-This should load MainGame and map_0_0 and Main again.
+# Map Objects
 
-Mention above, some data should be resumed.
+## (Trap)PickableItems
 
-For now, focus on the 5 scriptable objects.
+For those initially in map_0_0, I will assign them PickableItemID
+- Picked up
+- Hasn't picked up
 
-If game is saved, show this button, otherwise hide it
+## DroppedItem.cs
+
+This will be handled by DroppedItemPool.cs, let them disappear.
+
+## (Trap)Chests
+
+I will assign all of them with an unique chestID
+
+- Locked
+- Closed
+- Opened(will be destroyed now)
+
+## Other
+
+We will stop here and check first, as other puzzle or boss have manager to deal with.

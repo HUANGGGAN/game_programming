@@ -198,6 +198,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: d85ce87dd3474aa8589e1405ad67abb3, type: 2}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: TreeBoss_Chest_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 0
       objectReference: {fileID: 0}
@@ -303,46 +307,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Boss
+      value: TreeBoss_Chest_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
---- !u!1 &78610186
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 78610187}
-  m_Layer: 0
-  m_Name: Treasure
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &78610187
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 78610186}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1822127932}
-  - {fileID: 713336284}
-  m_Father: {fileID: 1723590067}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &92684658
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -638,6 +609,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Forest_Chest_Common_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 1
       objectReference: {fileID: 0}
@@ -711,7 +686,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Common (1)
+      value: Forest_Chest_Common_1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -734,6 +709,10 @@ PrefabInstance:
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: item
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Volcano_Chest_Uncommon_1
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
@@ -841,7 +820,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon_Fire (1)
+      value: Volcano_Chest_Uncommon_1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -858,7 +837,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5180486773223387273, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_Name
-      value: PickableItem (1)
+      value: IceLake_Item_1
       objectReference: {fileID: 0}
     - target: {fileID: 6558725340552533480, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_LocalPosition.x
@@ -911,6 +890,10 @@ PrefabInstance:
     - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: inventoryUI
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
+      propertyPath: pickableItemID
+      value: IceLake_Item_1
       objectReference: {fileID: 0}
     - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: interactionHint
@@ -1240,6 +1223,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: IceField_Chest_Uncommon_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 1
       objectReference: {fileID: 0}
@@ -1345,7 +1332,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon_Frost (1)
+      value: IceField_Chest_Uncommon_1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1532,7 +1519,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5180486773223387273, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_Name
-      value: PickableItem (1)
+      value: PickableItemChest_1
       objectReference: {fileID: 0}
     - target: {fileID: 6558725340552533480, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1590,6 +1577,10 @@ PrefabInstance:
       propertyPath: item
       value: 
       objectReference: {fileID: 11400000, guid: 5af4ffb9b2252530da945a1aa0cad79d, type: 2}
+    - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
+      propertyPath: pickableItemID
+      value: PickableItemChest_1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1615,6 +1606,10 @@ PrefabInstance:
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: item
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Forest_Chest_Common_0
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
@@ -1690,7 +1685,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Common
+      value: Forest_Chest_Common_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1707,7 +1702,7 @@ GameObject:
   m_Component:
   - component: {fileID: 358802511}
   m_Layer: 0
-  m_Name: FourFake
+  m_Name: Altar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3144,6 +3139,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6262d1c4a654935ab5e2d3c2e4f310c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossManager
+  saveID: Tree_Boss
   treeBoss: {fileID: 364880332}
   bossTrigger: {fileID: 1932888619}
   bossPanel: {fileID: 0}
@@ -3168,7 +3164,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 2010395339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &649516880 stripped
 Transform:
@@ -3186,6 +3182,10 @@ PrefabInstance:
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: item
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Volcano_Chest_Uncommon_2
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
@@ -3293,7 +3293,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon_Fire (2)
+      value: Volcano_Chest_Uncommon_2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3456,8 +3456,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 8369980fbdb58f06c97820c30d236337, type: 2}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: RealChest_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: openTime
-      value: 2.5
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6155282287361908771, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3501,7 +3505,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest
+      value: RealChest_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4003,6 +4007,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Volcano_Chest_Uncommon_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 1
       objectReference: {fileID: 0}
@@ -4108,7 +4116,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon_Fire
+      value: Volcano_Chest_Uncommon_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4161,6 +4169,7 @@ Transform:
   - {fileID: 307189983}
   - {fileID: 1392516024}
   - {fileID: 1165192331}
+  - {fileID: 1176428586}
   m_Father: {fileID: 2010395339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &762430660
@@ -4175,6 +4184,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e8f7e6ba1f244a5a9d08faf0c4493cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceLakeManager
+  saveID: IceLakeManager
   gates:
   - firstIce: {fileID: 1400272227}
     secondIce: {fileID: 1561480031}
@@ -4663,7 +4673,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5180486773223387273, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_Name
-      value: PickableItem (2)
+      value: PickableItemChest_2
       objectReference: {fileID: 0}
     - target: {fileID: 6558725340552533480, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4721,6 +4731,10 @@ PrefabInstance:
       propertyPath: item
       value: 
       objectReference: {fileID: 11400000, guid: 5af4ffb9b2252530da945a1aa0cad79d, type: 2}
+    - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
+      propertyPath: pickableItemID
+      value: PickableItemChest_2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4834,7 +4848,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5180486773223387273, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_Name
-      value: PickableItem (3)
+      value: PickableItemChest_3
       objectReference: {fileID: 0}
     - target: {fileID: 6558725340552533480, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4892,6 +4906,10 @@ PrefabInstance:
       propertyPath: item
       value: 
       objectReference: {fileID: 11400000, guid: 5af4ffb9b2252530da945a1aa0cad79d, type: 2}
+    - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
+      propertyPath: pickableItemID
+      value: PickableItemChest_3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4912,6 +4930,10 @@ PrefabInstance:
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: item
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: IceField_Chest_Rare_0
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
@@ -5019,7 +5041,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Rare_Frost
+      value: IceField_Chest_Rare_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5508,12 +5530,16 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 78610187}
+    m_TransformParent: {fileID: 1723590067}
     m_Modifications:
     - target: {fileID: 583533664543641750, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 9116851946686450653, guid: fe563509e80dadaaf8149a647c152327, type: 3}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: IceStatuePuzzle_treasure_1
+      objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 1
@@ -5540,11 +5566,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6155282287361908771, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.6
+      value: 6.6000004
       objectReference: {fileID: 0}
     - target: {fileID: 6155282287361908771, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.94
+      value: -0.94000244
       objectReference: {fileID: 0}
     - target: {fileID: 6155282287361908771, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_LocalPosition.z
@@ -5580,13 +5606,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest (1)
+      value: IceStatuePuzzle_treasure_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+--- !u!1 &1120467566 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+  m_PrefabInstance: {fileID: 1120467565}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1131027003 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2759302759565940499, guid: ac6cd8336ededa0a5978c83d33c052cf, type: 3}
@@ -5846,7 +5881,7 @@ GameObject:
   - component: {fileID: 1176428586}
   - component: {fileID: 1176428585}
   m_Layer: 0
-  m_Name: TwoItem
+  m_Name: IceLakeItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5875,13 +5910,13 @@ Transform:
   m_GameObject: {fileID: 1176428584}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -58.29184, y: 102.16874, z: 0}
+  m_LocalPosition: {x: 50.01992, y: -5.5554733, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 402900272}
   - {fileID: 266001633}
-  m_Father: {fileID: 2010395339}
+  m_Father: {fileID: 762430659}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1183385512
 PrefabInstance:
@@ -5990,12 +6025,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2149080740301365235, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: m_Name
-      value: TrapChest (1)
+      value: TrapChest_1
       objectReference: {fileID: 0}
     - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: item
       value: 
       objectReference: {fileID: 11400000, guid: 0ec0bd055d6c80322a7c2dcd4d5b4837, type: 2}
+    - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
+      propertyPath: chestID
+      value: TrapChest_1
+      objectReference: {fileID: 0}
     - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: inventoryUI
       value: 
@@ -6067,12 +6106,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2149080740301365235, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: m_Name
-      value: TrapChest (2)
+      value: TrapChest_2
       objectReference: {fileID: 0}
     - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: item
       value: 
       objectReference: {fileID: 11400000, guid: d3581dce2585c091687f70c6bcb2d57d, type: 2}
+    - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
+      propertyPath: chestID
+      value: TrapChest_2
+      objectReference: {fileID: 0}
     - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: inventoryUI
       value: 
@@ -6914,6 +6957,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: bb09c3e164adc2d1a971dde7051f026a, type: 2}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Home_Chest_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: inventoryUI
       value: 
       objectReference: {fileID: 0}
@@ -6959,7 +7006,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest (1)
+      value: Home_Chest_1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12761,7 +12808,7 @@ GameObject:
   - component: {fileID: 1723590067}
   - component: {fileID: 1723590066}
   m_Layer: 0
-  m_Name: FiveTreasure
+  m_Name: IceStatuePuzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12779,8 +12826,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa9d975661b64ae1b2aa9de98d0b1ca3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceStatuePuzzle
+  saveID: IceStatueManager
   statues: []
-  treasure: {fileID: 78610186}
+  treasure: {fileID: 1966670746}
+  treasure2: {fileID: 1120467566}
   player: {fileID: 0}
   regionEnemySpawner: {fileID: 0}
   activeDistance: 30
@@ -12804,7 +12853,8 @@ Transform:
   - {fileID: 1814198793}
   - {fileID: 1435339622}
   - {fileID: 1359189241}
-  - {fileID: 78610187}
+  - {fileID: 1822127932}
+  - {fileID: 713336284}
   m_Father: {fileID: 2010395339}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1750371859 stripped
@@ -12823,6 +12873,10 @@ PrefabInstance:
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: item
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: IceField_Chest_Uncommon_2
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
@@ -12930,7 +12984,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon_Frost (2)
+      value: IceField_Chest_Uncommon_2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13361,7 +13415,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5180486773223387273, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_Name
-      value: PickableItem
+      value: PickableItemChest_0
       objectReference: {fileID: 0}
     - target: {fileID: 6558725340552533480, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_LocalPosition.x
@@ -13419,6 +13473,10 @@ PrefabInstance:
       propertyPath: item
       value: 
       objectReference: {fileID: 11400000, guid: 5af4ffb9b2252530da945a1aa0cad79d, type: 2}
+    - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
+      propertyPath: pickableItemID
+      value: PickableItemChest_0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13605,6 +13663,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Forest_Chest_Uncommon_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 1
       objectReference: {fileID: 0}
@@ -13678,7 +13740,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon (2)
+      value: Forest_Chest_Uncommon_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13696,6 +13758,10 @@ PrefabInstance:
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: item
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: IceField_Chest_Uncommon_0
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
@@ -13803,7 +13869,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon_Frost
+      value: IceField_Chest_Uncommon_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13826,6 +13892,10 @@ PrefabInstance:
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: item
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Forest_Chest_Uncommon_1
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
@@ -13901,7 +13971,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Uncommon (3)
+      value: Forest_Chest_Uncommon_1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14145,6 +14215,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Volcano_Chest_Rare_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 1
       objectReference: {fileID: 0}
@@ -14250,7 +14324,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest_Rare_Fire
+      value: Volcano_Chest_Rare_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14411,12 +14485,16 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 78610187}
+    m_TransformParent: {fileID: 1723590067}
     m_Modifications:
     - target: {fileID: 583533664543641750, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 9116851946686450653, guid: fe563509e80dadaaf8149a647c152327, type: 3}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: IceStatuePuzzle_treasure_0
+      objectReference: {fileID: 0}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: isRandom
       value: 1
@@ -14443,11 +14521,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6155282287361908771, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.8
+      value: 2.7999992
       objectReference: {fileID: 0}
     - target: {fileID: 6155282287361908771, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.96
+      value: -0.9599991
       objectReference: {fileID: 0}
     - target: {fileID: 6155282287361908771, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_LocalPosition.z
@@ -14483,13 +14561,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest
+      value: IceStatuePuzzle_treasure_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+--- !u!1 &1966670746 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+  m_PrefabInstance: {fileID: 1966670745}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1992534694 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2759302759565940499, guid: c6821c3e00b9e68d7a52a614b2aaca62, type: 3}
@@ -14561,6 +14648,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2010395339}
+  - component: {fileID: 2010395340}
   m_Layer: 0
   m_Name: MapObjects
   m_TagString: Untagged
@@ -14581,8 +14669,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 633414872}
   - {fileID: 762430659}
-  - {fileID: 1176428586}
   - {fileID: 358802511}
   - {fileID: 1723590067}
   - {fileID: 951204587}
@@ -14590,6 +14678,18 @@ Transform:
   - {fileID: 1818174322}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2010395340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2010395338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54d752f33a534b0eb7de8c2af223d77e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapObjectsRoot
 --- !u!4 &2015062370 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6680667575978569131, guid: 7bc92258e9ecf97b4a045391bb41318a, type: 3}
@@ -14605,7 +14705,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5180486773223387273, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_Name
-      value: PickableItem
+      value: IceLake_Item_0
       objectReference: {fileID: 0}
     - target: {fileID: 6558725340552533480, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: m_LocalPosition.x
@@ -14658,6 +14758,10 @@ PrefabInstance:
     - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: inventoryUI
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
+      propertyPath: pickableItemID
+      value: IceLake_Item_0
       objectReference: {fileID: 0}
     - target: {fileID: 8625458245463403604, guid: cee954b66493e1042b410ddacc032d37, type: 3}
       propertyPath: interactionHint
@@ -14888,12 +14992,16 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5090768212326147452, guid: ec586318c692fffadb61dd31f73db3a0, type: 3}
+      propertyPath: pickableItemID
+      value: TrapPickableItemChest_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5090768212326147452, guid: ec586318c692fffadb61dd31f73db3a0, type: 3}
       propertyPath: regionEnemySpawner
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 5431323958364938901, guid: ec586318c692fffadb61dd31f73db3a0, type: 3}
       propertyPath: m_Name
-      value: TrapPickableItem
+      value: TrapPickableItemChest_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14950,12 +15058,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2149080740301365235, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: m_Name
-      value: TrapChest
+      value: TrapChest_0
       objectReference: {fileID: 0}
     - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: item
       value: 
       objectReference: {fileID: 11400000, guid: 0ec0bd055d6c80322a7c2dcd4d5b4837, type: 2}
+    - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
+      propertyPath: chestID
+      value: TrapChest_0
+      objectReference: {fileID: 0}
     - target: {fileID: 4994801554002688614, guid: bd70e37f7e0e992b283322cc60dc63eb, type: 3}
       propertyPath: isRandom
       value: 1
@@ -15015,6 +15127,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: a0393866853dd5754877fd435906d194, type: 2}
     - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
+      propertyPath: chestID
+      value: Home_Chest_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4566435006533248833, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: inventoryUI
       value: 
       objectReference: {fileID: 0}
@@ -15060,7 +15176,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8769899096619742925, guid: 1950d38ea18adac91b7807c8a6f287ce, type: 3}
       propertyPath: m_Name
-      value: Chest
+      value: Home_Chest_0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15078,5 +15194,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 1494340547}
   - {fileID: 771798122}
-  - {fileID: 633414872}
   - {fileID: 2010395339}

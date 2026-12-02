@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class StorageManager : MonoBehaviour
 {
-    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance.Inventory;
+    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance?.Inventory;
     [SerializeField] private StorageSO storageData;
     [SerializeField] private InventoryUIController inventoryUI;
     [SerializeField] private GameObject storagePanel;

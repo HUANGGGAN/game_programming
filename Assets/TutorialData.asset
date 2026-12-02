@@ -12,5 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dbf9a3b42a1422ebe75aeaa98204b7d, type: 3}
   m_Name: TutorialData
   m_EditorClassIdentifier: 
-  readTutorials: []
-  tutorialsSkipped: 0
+  readTutorials:
+  - startup-controls
+  finishedStages: 
+  tutorialsSkipped: 1

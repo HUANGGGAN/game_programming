@@ -56,6 +56,8 @@ public class SceneLoader : MonoBehaviour
         }
         Instance = this;
         _ = GameDataManager.Instance;
+        if (MapObjectLoadManager.Instance == null && GetComponent<MapObjectLoadManager>() == null)
+            gameObject.AddComponent<MapObjectLoadManager>();
         if (gameplaySave == null) gameplaySave = ScriptableObject.CreateInstance<GameplaySaveSO>();
         // A flag from an authored asset does not represent a saved runtime session after restarting the app.
         gameplaySave.isSaved = false;
@@ -78,6 +80,7 @@ public class SceneLoader : MonoBehaviour
         if (loadMap) gameplaySave.isSaved = false;
         GameDataManager.Instance.SelectLevel(loadMap ? GameplayLevel.MainGame : GameplayLevel.Tutorial, true);
         Tutorial.ClearPendingRequests();
+        if (!loadMap) GetTutorialData().ResetStages();
         if (loadMap || !HasSavedGame) GetTutorialData().ResetProgress();
         StartCoroutine(LoadGame(scenes, false));
     }

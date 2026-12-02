@@ -93,7 +93,10 @@ public class RegionTracker : MonoBehaviour
             }
         }
         if (wasHome && !isHome && isActiveAndEnabled && player != null && !player.IsDying)
+        {
             Tutorial.RequestTutorial("leave-home", "Find the tree boss and kill it.\nFeel free to explore the world and arm yourself.\nReturn home to restore HP/MP!");
+            Tutorial.RequestTutorial("death-penalty", "After death, you will lose 20% of your money.\nYou can disable it in the pause menu.");
+        }
         RegionsChanged?.Invoke(regions);
     }
 

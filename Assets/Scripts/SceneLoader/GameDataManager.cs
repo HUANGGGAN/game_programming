@@ -16,11 +16,16 @@ public sealed class GameDataManager : MonoBehaviour
     }
     [SerializeField] private LevelData mainGame = new LevelData();
     [SerializeField] private LevelData tutorial = new LevelData();
+    // Inspector assets are templates; a session only writes to these runtime copies.
+    private LevelData mainGameRuntime;
+    private LevelData tutorialRuntime;
     private static GameDataManager instance;
+    private static bool shuttingDown;
     public static GameDataManager Instance
     {
         get
         {
+            if (shuttingDown || !Application.isPlaying) return null;
             if (instance == null) instance = FindFirstObjectByType<GameDataManager>(FindObjectsInactive.Include);
             if (instance == null) instance = new GameObject(nameof(GameDataManager)).AddComponent<GameDataManager>();
             return instance;
@@ -30,7 +35,6 @@ public sealed class GameDataManager : MonoBehaviour
     private bool initialized;
     private PlayerData boundPlayer;
     private event Action moneyChanged;
-    private event Action scoreChanged;
     private PlayerAPI playerAPI;
     private InventoryAPI inventoryAPI;
     private DecompositionAPI decompositionAPI;
@@ -39,7 +43,11 @@ public sealed class GameDataManager : MonoBehaviour
     public DecompositionAPI Decomposition => decompositionAPI ??= new DecompositionAPI(this);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instance = null;
+    private static void ResetStatics()
+    {
+        instance = null;
+        shuttingDown = false;
+    }
     private void Awake()
     {
         if (instance != null && instance != this) { Destroy(this); return; }
@@ -51,7 +59,7 @@ public sealed class GameDataManager : MonoBehaviour
         get
         {
             if (!initialized) SelectLevel(ActiveLevel, true);
-            return ActiveLevel == GameplayLevel.MainGame ? mainGame : tutorial;
+            return GetRuntimeData(ActiveLevel);
         }
     }
     public void SelectLevel(GameplayLevel level, bool newGame)
@@ -59,44 +67,70 @@ public sealed class GameDataManager : MonoBehaviour
         if (boundPlayer != null)
         {
             boundPlayer.OnMoneyChanged -= RaiseMoney;
-            boundPlayer.OnScoreChanged -= RaiseScore;
         }
         ActiveLevel = level;
-        LevelData data = level == GameplayLevel.MainGame ? mainGame : tutorial;
-        data.player ??= ScriptableObject.CreateInstance<PlayerData>();
-        data.inventory ??= ScriptableObject.CreateInstance<InventorySO>();
-        data.decomposition ??= ScriptableObject.CreateInstance<DecompositionInventorySO>();
-        // Never let an accidental Inspector assignment make the tutorial share main-game assets.
-        if (level == GameplayLevel.Tutorial)
-        {
-            if (data.player == mainGame.player) data.player = Instantiate(data.player);
-            if (data.inventory == mainGame.inventory) data.inventory = Instantiate(data.inventory);
-            if (data.decomposition == mainGame.decomposition) data.decomposition = Instantiate(data.decomposition);
-        }
+        LevelData data = GetRuntimeData(level);
         initialized = true;
         boundPlayer = data.player;
         boundPlayer.OnMoneyChanged += RaiseMoney;
-        boundPlayer.OnScoreChanged += RaiseScore;
         if (newGame)
         {
+            if (level == GameplayLevel.MainGame) MapObjectLoadManager.Instance?.ClearProgress();
             data.player.Reset();
             data.inventory.Clear();
             data.decomposition.Clear();
         }
         data.inventory.BindItemAcquisition(data.player.RegisterItem);
         RaiseMoney();
-        RaiseScore();
     }
+    private LevelData GetRuntimeData(GameplayLevel level)
+    {
+        if (level == GameplayLevel.MainGame)
+            return mainGameRuntime ??= CreateRuntimeData(mainGame);
+        return tutorialRuntime ??= CreateRuntimeData(tutorial);
+    }
+
+    private static LevelData CreateRuntimeData(LevelData template) => new LevelData
+    {
+        player = RuntimeCopy(template?.player),
+        inventory = RuntimeCopy(template?.inventory),
+        decomposition = RuntimeCopy(template?.decomposition)
+    };
+
+    private static T RuntimeCopy<T>(T template) where T : ScriptableObject
+    {
+        T copy = template != null ? Instantiate(template) : ScriptableObject.CreateInstance<T>();
+        copy.name = (template != null ? template.name : typeof(T).Name) + " (Runtime)";
+        copy.hideFlags = HideFlags.DontSave;
+        return copy;
+    }
+
     private void RaiseMoney() => moneyChanged?.Invoke();
-    private void RaiseScore() => scoreChanged?.Invoke();
+    private void OnApplicationQuit() => shuttingDown = true;
+
     private void OnDestroy()
     {
-        if (boundPlayer != null)
-        {
-            boundPlayer.OnMoneyChanged -= RaiseMoney;
-            boundPlayer.OnScoreChanged -= RaiseScore;
-        }
+        // Never let a later OnDisable/OnDestroy callback resurrect this singleton.
+        if (instance == this) shuttingDown = true;
+        if (boundPlayer != null) boundPlayer.OnMoneyChanged -= RaiseMoney;
+        boundPlayer = null;
+        ReleaseRuntimeData(mainGameRuntime);
+        ReleaseRuntimeData(tutorialRuntime);
+        mainGameRuntime = tutorialRuntime = null;
+        moneyChanged = null;
         if (instance == this) instance = null;
+    }
+
+    private static void ReleaseRuntimeData(LevelData data)
+    {
+        if (data == null) return;
+        if (data.inventory != null)
+        {
+            data.inventory.BindItemAcquisition(null);
+            Destroy(data.inventory);
+        }
+        if (data.player != null) Destroy(data.player);
+        if (data.decomposition != null) Destroy(data.decomposition);
     }
     private static InventorySlotData Copy(InventorySlotData slot) => slot == null ? null : new InventorySlotData
     { item = slot.item, count = slot.count, ammoCount = slot.ammoCount, attackModeIndex = slot.attackModeIndex };
@@ -135,7 +169,6 @@ public sealed class GameDataManager : MonoBehaviour
         private readonly GameDataManager owner;
         internal PlayerAPI(GameDataManager owner) { this.owner = owner; }
         private PlayerData Data => owner.Active.player;
-        public int currentScore => Data.currentScore;
         public int money => Data.money;
         public int killCount => Data.killCount;
         public int uniqueWeapon => Data.uniqueWeapon;
@@ -144,11 +177,8 @@ public sealed class GameDataManager : MonoBehaviour
         public int currentMP => Data.currentMP;
         public int maxMP => Data.maxMP;
         public event Action OnMoneyChanged { add => owner.moneyChanged += value; remove => owner.moneyChanged -= value; }
-        public event Action OnScoreChanged { add => owner.scoreChanged += value; remove => owner.scoreChanged -= value; }
         public void AddKill() => Data.AddKill();
         public void RegisterItem(ItemSO item) => Data.RegisterItem(item);
-        public void AddScore(int amount) => Data.AddScore(amount);
-        public void SetScore(int amount) => Data.SetScore(amount);
         public void AddMoney(int amount) => Data.AddMoney(amount);
         public void SetMoney(int amount) => Data.SetMoney(amount);
         public void SetMaxHealth(float amount) => Data.SetMaxHealth(amount);
@@ -182,6 +212,17 @@ public sealed class GameDataManager : MonoBehaviour
             InventorySlotData slot = At(Data.GetSlotsForType(type), index);
             return slot != null && snapshot != null && slot.item == snapshot.item && slot.count == snapshot.count &&
                 slot.ammoCount == snapshot.ammoCount && slot.attackModeIndex == snapshot.attackModeIndex;
+        }
+        public void Clear() => Data.Clear();
+        public bool TryGiveItemInstance(InventorySlotData item)
+        {
+            if (item == null || item.item == null) return false;
+            bool result = Data.TryGiveItem(item.item, InventorySlotType.Universal, out int given,
+                Mathf.Max(1, item.count), item.ammoCount);
+            if (given > 0 && item.item is MultiWeaponSO && item.attackModeIndex >= 0)
+                foreach (InventorySlotData slot in Data.slots)
+                    if (slot.item == item.item) slot.attackModeIndex = item.attackModeIndex;
+            return result;
         }
         public void EnsureDefaults() => Data.EnsureDefaults();
         public void RegisterOwnedWeapons() => Data.RegisterOwnedWeapons();

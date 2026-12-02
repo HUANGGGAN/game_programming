@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 public class InventoryUIController : MonoBehaviour
 {
-    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance.Inventory;
+    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance?.Inventory;
     [Header("Inventory Stats")]
-    private GameDataManager.PlayerAPI playerData => GameDataManager.Instance.Player;
+    private GameDataManager.PlayerAPI playerData => GameDataManager.Instance?.Player;
     [SerializeField] private TMP_Text HPText;
     [SerializeField] private TMP_Text MPText;
     [SerializeField] private TMP_Text CoinText;

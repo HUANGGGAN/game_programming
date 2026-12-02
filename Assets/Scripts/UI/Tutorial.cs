@@ -28,9 +28,18 @@ public class Tutorial : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetPendingRequests() => pendingRequests.Clear();
 
+    private static bool IsMainGame
+    {
+        get
+        {
+            GameDataManager data = GameDataManager.Instance;
+            return data != null && data.ActiveLevel == GameplayLevel.MainGame;
+        }
+    }
+
     public static void RequestTutorial(string id, string text)
     {
-        if (string.IsNullOrWhiteSpace(id)) return;
+        if (!IsMainGame || string.IsNullOrWhiteSpace(id)) return;
         if (Instance != null && Instance.isActiveAndEnabled)
             Instance.ShowTutorial(id, text);
         else
@@ -42,10 +51,6 @@ public class Tutorial : MonoBehaviour
     public static void NotifyItemObtained(ItemSO item)
     {
         if (item == null) return;
-        if (item is MultiWeaponSO)
-            RequestTutorial("multi-weapon", "Press T to switch attack mode (A/B)");
-        if (item is WeaponSO && (item.tag == ItemTag.Fire || item.tag == ItemTag.Frost))
-            RequestTutorial("weapon-elements", "Enemies have resistances and weaknesses.\nFind suitable weapons to attack them.");
         if (item.tag == ItemTag.Chest)
             RequestTutorial("locked-chests", "Some chests are locked.\nFind the merchant at home to open them.");
     }
@@ -53,6 +58,12 @@ public class Tutorial : MonoBehaviour
     private void Update()
     {
         if (SceneLoader.IsLoading) return;
+        if (!IsMainGame)
+        {
+            pendingRequests.Clear();
+            if (IsShowing || requests.Count > 0) Close();
+            return;
+        }
         foreach (Request request in pendingRequests.Values)
             ShowTutorial(request.id, request.text, request.image);
         pendingRequests.Clear();
@@ -107,7 +118,7 @@ public class Tutorial : MonoBehaviour
     // Returns true when a new tutorial is accepted for display, including queued requests.
     public bool ShowTutorial(string tutorialId, string text, Sprite image = null)
     {
-        if (TutorialsSkipped || !isActiveAndEnabled || string.IsNullOrWhiteSpace(tutorialId) ||
+        if (!IsMainGame || TutorialsSkipped || !isActiveAndEnabled || string.IsNullOrWhiteSpace(tutorialId) ||
             tutorialData.HasRead(tutorialId) || queuedIds.Contains(tutorialId))
             return false;
 
@@ -131,7 +142,10 @@ public class Tutorial : MonoBehaviour
         displayedFrame = Time.frameCount;
         IsShowing = true;
         tutorialData.MarkRead(request.id);
-        tutorialText.text = request.text ?? string.Empty;
+        string text = request.text ?? string.Empty;
+        foreach (GameBinding binding in System.Enum.GetValues(typeof(GameBinding)))
+            text = text.Replace("{" + binding + "}", GameInput.Label(binding));
+        tutorialText.text = text;
         if (tutorialImage != null)
         {
             tutorialImage.sprite = request.image;

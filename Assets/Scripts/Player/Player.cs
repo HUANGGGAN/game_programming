@@ -7,7 +7,7 @@ using UnityEngine.InputSystem; // Required for New Input System
 public class Player : MonoBehaviour, IEffectSource
 {
     [Header("Data References")]
-    private GameDataManager.PlayerAPI playerData => GameDataManager.Instance.Player;
+    private GameDataManager.PlayerAPI playerData => GameDataManager.Instance?.Player;
     [SerializeField] private HealthBar healthBar;
     [SerializeField] private HealthBar manaBar;
     [SerializeField] private SpriteRenderer playerSpriteRenderer;
@@ -189,8 +189,7 @@ public class Player : MonoBehaviour, IEffectSource
             yield return null;
 
         Tutorial tutorial = Tutorial.Instance;
-        tutorial.ShowTutorial("startup-controls", "Movement: WASD/arrow keys\nInteract: F\nInventory: E\nWeapon: Scroll/1/2/3\nPotion: Z/X/C");
-        tutorial.ShowTutorial("startup-shortcuts", "Map: M\nTeleport to Home: P\nAdd 10 coins: =");
+        tutorial.ShowTutorial("startup-shortcuts", "Cheat:\nMap: {OpenMap}\nTeleport to Home: {Teleport}\nAdd 100 coins: {AddCoin}");
         startupTutorialRoutine = null;
     }
 
@@ -411,7 +410,6 @@ public class Player : MonoBehaviour, IEffectSource
         Physics2D.SyncTransforms();
         regionTracker?.RefreshRegions();
         deathRoutine = null;
-        Tutorial.RequestTutorial("first-respawn", "After death, you lose 20% of your money.");
     }
 
     private void RestoreDeathPresentation()

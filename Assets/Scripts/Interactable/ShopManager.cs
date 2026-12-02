@@ -8,9 +8,12 @@ using UnityEngine.InputSystem;
 public class ShopManager : MonoBehaviour
 {
     [Header("Data")]
-    [SerializeField] private SellingObjectSO[] SellingObjects;
-    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance.Inventory;
-    private GameDataManager.PlayerAPI playerData => GameDataManager.Instance.Player;
+    [SerializeField, Tooltip("Offers available in MainGame.")]
+    private SellingObjectSO[] SellingObjects;
+    [SerializeField, Tooltip("Offers available in Tutorial. An empty list means no tutorial offers.")]
+    private SellingObjectSO[] tutorialSellingObjects;
+    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance?.Inventory;
+    private GameDataManager.PlayerAPI playerData => GameDataManager.Instance?.Player;
     [SerializeField] private ItemDatabaseSO itemDatabase;
     private ItemSO lastPurchasedItem;
     [SerializeField] private InventoryUIController inventoryUIController;
@@ -86,9 +89,12 @@ public class ShopManager : MonoBehaviour
             gainItemPanel.gameObject.SetActive(false);
         if (closeButton != null)
             closeButton.onClick.AddListener(Close);
-        if (buttonSlotGrid != null && buttonPrefab != null && SellingObjects != null)
+        GameDataManager gameData = GameDataManager.Instance;
+        SellingObjectSO[] levelOffers = gameData != null && gameData.ActiveLevel == GameplayLevel.Tutorial
+            ? tutorialSellingObjects : SellingObjects;
+        if (buttonSlotGrid != null && buttonPrefab != null && levelOffers != null)
         {
-            foreach (SellingObjectSO offer in SellingObjects)
+            foreach (SellingObjectSO offer in levelOffers)
             {
                 if (offer == null)
                     continue;
@@ -98,9 +104,10 @@ public class ShopManager : MonoBehaviour
                 else
                     SetImage(button.transform, "ItemFrame/ItemImage", offer.objectIcon);
                 SetText(button.transform, "ItemText",
+                    !string.IsNullOrWhiteSpace(offer.objectName) ? offer.objectName :
                     offer.SpecialID == 0 && !offer.isRandom && offer.@object?.item != null
                         ? offer.@object.item.itemName
-                        : offer.objectName);
+                        : string.Empty);
                 SetText(button.transform, "ItemFrame/ItemQuantity", $"x {(offer.SpecialID != 0 ? 1 : offer.@object?.count ?? 1)}");
                 if (offer.currencyIcon == null && offer.currency != null && offer.currency.icon != null)
                     SetImage(button.transform, "PricePanel/PriceFrame/PriceImage", offer.currency.icon);
@@ -235,9 +242,10 @@ public class ShopManager : MonoBehaviour
         Transform root = purchasePanel.transform;
         SetImage(root, "ItemFrame/ItemImage", offer.objectIcon != null ? offer.objectIcon : offer.SpecialID == 0 ? offer.@object?.item?.icon : null);
         SetText(root, "ItemText",
+            !string.IsNullOrWhiteSpace(offer.objectName) ? offer.objectName :
             offer.SpecialID == 0 && !offer.isRandom && offer.@object?.item != null
                 ? offer.@object.item.itemName
-                : offer.objectName);
+                : string.Empty);
         SetText(root, "DescriptionText", offer.Description);
         Sprite currencyIcon = offer.currencyIcon != null ? offer.currencyIcon : offer.currency?.icon;
         SetImage(root, "PlayerOwnPanel/PriceFrame/PriceImage", currencyIcon);

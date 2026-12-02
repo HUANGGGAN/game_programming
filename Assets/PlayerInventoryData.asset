@@ -62,8 +62,8 @@ MonoBehaviour:
     ammoCount: 0
     attackModeIndex: -1
   weaponSlots:
-  - item: {fileID: 11400000, guid: 0fac26f122752532cb54d3b9b3395ad4, type: 2}
-    count: 1
+  - item: {fileID: 0}
+    count: 0
     ammoCount: 0
     attackModeIndex: -1
   - item: {fileID: 0}

@@ -6,6 +6,7 @@ public class TrapPickableItem : PickableItem
     [SerializeField, Min(0f)] private float enemyPoints = 5f;
     [SerializeField] private RegionEnemySpawner regionEnemySpawner;
     private bool triggered;
+    protected override bool MapTrapTriggered { get => triggered; set => triggered = value; }
 
     public override bool TryInteract()
     {
@@ -16,6 +17,7 @@ public class TrapPickableItem : PickableItem
         if (!triggered)
         {
             triggered = true;
+            SaveMapProgress();
             if (regionEnemySpawner == null)
                 regionEnemySpawner = FindFirstObjectByType<RegionEnemySpawner>(FindObjectsInactive.Include);
             if (regionEnemySpawner != null)

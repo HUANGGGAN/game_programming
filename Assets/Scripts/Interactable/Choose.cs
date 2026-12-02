@@ -23,6 +23,7 @@ public class Choose : MonoBehaviour
         chosen = true;
         PickableItem other = pickedItem == item1 ? item2 : item1;
         if (other == null) return;
+        other.MarkPickedUpForMap();
         other.gameObject.SetActive(false);
         Destroy(other.gameObject);
     }

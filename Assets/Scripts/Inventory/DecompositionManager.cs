@@ -5,8 +5,8 @@ using UnityEngine.UI;
 
 public class DecompositionManager : MonoBehaviour
 {
-    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance.Inventory;
-    private GameDataManager.DecompositionAPI decompositionInventory => GameDataManager.Instance.Decomposition;
+    private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance?.Inventory;
+    private GameDataManager.DecompositionAPI decompositionInventory => GameDataManager.Instance?.Decomposition;
     [SerializeField] private InventoryUIController inventoryUI;
     [SerializeField] private GameObject decompositionPanel;
     [SerializeField] private GameObject slotPrefab;
@@ -89,7 +89,6 @@ public class DecompositionManager : MonoBehaviour
             return false;
         if (statusText != null) statusText.text = string.Empty;
         if (!stateManager.RequestState(GameState.Decomposition)) return false;
-        Tutorial.RequestTutorial("decomposition-basics", "You can decompose weapons here.\nMove weapons to the right side.\nGet random weapons from weapon pieces!");
         return true;
     }
 

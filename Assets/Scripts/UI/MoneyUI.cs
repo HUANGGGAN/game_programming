@@ -4,7 +4,7 @@ using TMPro;
 public class MoneyUI : MonoBehaviour
 {
     [Header("Data Reference")]
-    private GameDataManager.PlayerAPI playerData => GameDataManager.Instance.Player;
+    private GameDataManager.PlayerAPI playerData;
 
     [Header("UI Reference")]
     [SerializeField] private TextMeshProUGUI moneyText;
@@ -14,6 +14,7 @@ public class MoneyUI : MonoBehaviour
 
     private void OnEnable()
     {
+        playerData = GameDataManager.Instance?.Player;
         if (playerData != null)
         {
             // 1. Subscribe to the change event
@@ -31,6 +32,7 @@ public class MoneyUI : MonoBehaviour
             // 3. ALWAYS unsubscribe to prevent memory leaks / null references!
             playerData.OnMoneyChanged -= UpdateMoneyDisplay;
         }
+        playerData = null;
     }
 
     // This method ONLY executes when OnMoneyChanged is fired

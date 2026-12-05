@@ -122,6 +122,15 @@ public class Player : MonoBehaviour, IEffectSource
     private Coroutine startupTutorialRoutine;
     private RegionTracker regionTracker;
 
+    [Header("Combat")]
+    [SerializeField, Min(0f)] private float combatExitDelay = 5f;
+    [SerializeField, Min(0.05f)] private float combatScreenCheckInterval = 0.25f;
+    public bool InCombat { get; private set; } = true;
+    private float combatQuietElapsed;
+    private float nextCombatScreenCheck;
+    private bool enemiesOnScreen;
+    private readonly Plane[] combatFrustum = new Plane[6];
+
     public GameDataManager.PlayerAPI Data => playerData;
 
     private void Awake()
@@ -189,7 +198,7 @@ public class Player : MonoBehaviour, IEffectSource
             yield return null;
 
         Tutorial tutorial = Tutorial.Instance;
-        tutorial.ShowTutorial("startup-shortcuts", "Cheat:\nMap: {OpenMap}\nTeleport to Home: {Teleport}\nAdd 100 coins: {AddCoin}");
+        tutorial.ShowTutorial("startup-shortcuts", "輔助功能：\n地圖：{OpenMap}\n傳送回家：{Teleport}\n增加 100 金幣：{AddCoin}");
         startupTutorialRoutine = null;
     }
 
@@ -204,6 +213,7 @@ public class Player : MonoBehaviour, IEffectSource
         }
         if (!StateManager.Instance.IsGameplay)
         {
+            UpdateCombatState(0f);
             _inputVector = Vector2.zero;
             return;
         }
@@ -229,7 +239,9 @@ public class Player : MonoBehaviour, IEffectSource
         }
         Interactable.UpdateInteraction(transform);
         regionTracker?.RefreshRegions();
-        if (EffectRuntime.Tick(activeEffects, Time.deltaTime, amount => TakeDamage(amount), ref effectTickElapsed))
+        UpdateCombatState(Time.deltaTime);
+        if (EffectRuntime.Tick(activeEffects, Time.deltaTime, amount => TakeDamage(amount), ref effectTickElapsed,
+            restoreMP: amount => RestoreEffectResource(EffectRuntime.MPRegeneration, amount)))
             EffectsChanged?.Invoke();
         if (IsDying) return;
         ReadMovementInput();
@@ -467,9 +479,75 @@ public class Player : MonoBehaviour, IEffectSource
             return;
         if (effectID == EffectRuntime.HPStealing)
             playerData.Heal(amount);
-        else if (effectID == EffectRuntime.MPStealing)
+        else if (effectID == EffectRuntime.MPStealing || effectID == EffectRuntime.MPRegeneration)
             playerData.RestoreMP(Mathf.Min(amount, Mathf.Max(0, playerData.maxMP - playerData.currentMP)));
         UpdatePlayerBarsFromData();
+    }
+
+    public void NotifyAttack()
+    {
+        combatQuietElapsed = 0f;
+        SetInCombat(regionTracker == null || !regionTracker.IsInRegion(RegionType.Home));
+    }
+
+    private void UpdateCombatState(float deltaTime)
+    {
+        if (regionTracker != null && regionTracker.IsInRegion(RegionType.Home))
+        {
+            combatQuietElapsed = 0f;
+            nextCombatScreenCheck = 0f;
+            SetInCombat(false);
+            return;
+        }
+        if (StateManager.Instance.IsBossEncounter)
+        {
+            combatQuietElapsed = 0f;
+            SetInCombat(true);
+            return;
+        }
+        // Paused menus must not advance the quiet period or perform scene-wide searches.
+        if (deltaTime <= 0f) return;
+        if (Time.time >= nextCombatScreenCheck)
+        {
+            nextCombatScreenCheck = Time.time + Mathf.Max(0.05f, combatScreenCheckInterval);
+            enemiesOnScreen = HasEnemiesOnScreen();
+        }
+        combatQuietElapsed = enemiesOnScreen ? 0f : combatQuietElapsed + deltaTime;
+        SetInCombat(enemiesOnScreen || combatQuietElapsed < combatExitDelay);
+    }
+
+    private bool HasEnemiesOnScreen()
+    {
+        if (mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) return true;
+        GeometryUtility.CalculateFrustumPlanes(mainCamera, combatFrustum);
+        foreach (EnemyChase enemy in FindObjectsByType<EnemyChase>(FindObjectsSortMode.None))
+        {
+            if (!enemy.isActiveAndEnabled || enemy.CurrentHealth <= 0f) continue;
+            Collider2D area = enemy.GetComponent<Collider2D>();
+            Bounds bounds = area != null && area.enabled ? area.bounds : new Bounds(enemy.transform.position, Vector3.zero);
+            if (GeometryUtility.TestPlanesAABB(combatFrustum, bounds)) return true;
+        }
+        return false;
+    }
+
+    private void SetInCombat(bool value)
+    {
+        InCombat = value;
+        if (value)
+        {
+            RemoveEffect(EffectRuntime.MPRegeneration);
+            return;
+        }
+        if (activeEffects.Exists(effect => effect != null && effect.effectID == EffectRuntime.MPRegeneration &&
+            effect.level == 1 && float.IsPositiveInfinity(effect.remainTime))) return;
+        activeEffects.Add(new ActiveEffect
+        {
+            effectID = EffectRuntime.MPRegeneration,
+            level = 1,
+            remainTime = float.PositiveInfinity
+        });
+        EffectsChanged?.Invoke();
     }
 
     public void ApplyKnockback(Vector2 direction, float force)

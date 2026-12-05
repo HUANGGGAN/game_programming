@@ -12,15 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f22712a39be00187d950d83a05b49ea1, type: 3}
   m_Name: ClearPotionM
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableSO
-  itemName: Clear Potion M
+  itemName: "\u6DE8\u5316\u85E5\u6C34(\u4E2D)"
   itemID: 0
   rarity: 4
   icon: {fileID: -4073777483053353861, guid: b92e497c31f40e247b1217241ea032b0, type: 3}
   maxStackSize: 5
   tag: 0
-  description: 'Clear all effect
-
-    Add 20 HP/MP'
+  description: "\u6E05\u9664\u6240\u6709\u8CA0\u9762\u6548\u679C\n\u6062\u5FA920
+    HP/MP"
   minPiece: 0
   maxPiece: 0
   id: 8

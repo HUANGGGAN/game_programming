@@ -33,19 +33,19 @@ public class TutorialStagesManager : MonoBehaviour
 
     private static List<Stage> CreateDefaultStages() => new List<Stage>
     {
-        new Stage { id = 0, title = "All done", content = "You may return to main menu and start a new game." },
-        new Stage { id = 1, title = "Movement", content = "Try moving around with WASD (You can configure key bindings in pause menu)" },
-        new Stage { id = 2, title = "Pickup an Item", content = "Pickup an item by pressing {Interact}" },
-        new Stage { id = 3, title = "Equip", content = "Equip your weapon by pressing {Weapon1} / {Weapon2} / {Weapon3} or scrolling." },
-        new Stage { id = 4, title = "Kill the slime", content = "Left click to attack." },
-        new Stage { id = 5, title = "Open the chest", content = "Open the chest by pressing {Interact}, you can still move around while opening the chest." },
-        new Stage { id = 6, title = "Reload", content = "Press {Reload} to reload." },
-        new Stage { id = 7, title = "Kill the wolf", content = "Test your new gun, some weapons consume your MP." },
-        new Stage { id = 8, title = "Potion", content = "Open your inventory by pressing {Inventory}, drag the potion to the hotbar. Use the potion by pressing {Consumable1} / {Consumable2} / {Consumable3}." },
-        new Stage { id = 9, title = "Weakness", content = "Enemies have weaknesses, try both weapons on this slime." },
-        new Stage { id = 10, title = "Merchant", content = "You can buy items or salvage weapons from the merchant. Try salvaging those wooden clubs and get a new weapon." },
-        new Stage { id = 11, title = "Attack Mode", content = "Some weapons have multiple attack modes, switch them by pressing {ChangeAttackMode}." },
-        new Stage { id = 12, title = "Finish the lava guard", content = "Use anything you learned!" }
+        new Stage { id = 0, title = "全部完成", content = "你可以返回主選單，開始新的遊戲。" },
+        new Stage { id = 1, title = "移動", content = "使用 {Up} / {Left} / {Down} / {Right} 移動（可在暫停選單調整按鍵）。" },
+        new Stage { id = 2, title = "拾取物品", content = "按下 {Interact} 拾取物品。" },
+        new Stage { id = 3, title = "裝備武器", content = "按下 {Weapon1} / {Weapon2} / {Weapon3} 或滾動滑鼠滾輪切換武器。" },
+        new Stage { id = 4, title = "擊敗史萊姆", content = "按滑鼠左鍵攻擊。" },
+        new Stage { id = 5, title = "開啟寶箱", content = "按下 {Interact} 開啟寶箱，開啟期間仍可移動。" },
+        new Stage { id = 6, title = "裝填彈藥", content = "按下 {Reload} 裝填彈藥。" },
+        new Stage { id = 7, title = "擊敗狼", content = "試試你的新槍，有些武器會消耗魔力。" },
+        new Stage { id = 8, title = "使用藥水", content = "按下 {Inventory} 開啟背包，將藥水拖曳到快捷欄。按下 {Consumable1} / {Consumable2} / {Consumable3} 使用藥水。" },
+        new Stage { id = 9, title = "敵人弱點", content = "敵人各有弱點，試著用這兩把武器攻擊史萊姆。" },
+        new Stage { id = 10, title = "商人", content = "你可以向商人購買物品或分解武器。試著分解木棒，再換取新武器。" },
+        new Stage { id = 11, title = "攻擊模式", content = "有些武器有多種攻擊模式，按下 {ChangeAttackMode} 切換。" },
+        new Stage { id = 12, title = "擊敗熔岩守衛", content = "運用你學到的一切吧！" }
     };
     [Header("UI (automatically found in Main if unassigned)")]
     [SerializeField] private RectTransform panel;

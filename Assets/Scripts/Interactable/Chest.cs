@@ -75,13 +75,17 @@ public class Chest : Interactable
         return inventoryUI != null ? inventoryUI.GetItemCount(requiredKey) : 0;
     }
 
+    [Header("Hint Text")]
+    [SerializeField, TextArea] private string lockedHint = "需要 {ItemName} 才能開啟（{KeyCount}/1）";
+    [SerializeField, TextArea] private string openHint = "按下 {Interact} 開啟寶箱";
+
     public override string GetHint()
     {
         if (state == ChestState.Opening)
             return string.Empty;
         if (state == ChestState.Locked)
-            return $"You need {requiredKey.itemName} to open ({KeyCount()}/1)";
-        return $"Press {GameInput.Label(GameBinding.Interact)} to open";
+            return FormatInteractionHint(lockedHint).Replace("{ItemName}", requiredKey.itemName).Replace("{KeyCount}", KeyCount().ToString());
+        return FormatInteractionHint(openHint);
     }
 
     public override Color GetHintColor()

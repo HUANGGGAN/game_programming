@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30e5f9bff1f890d9d97eed21a05274bf, type: 3}
   m_Name: MeteoriteWand
   m_EditorClassIdentifier: Assembly-CSharp::WandSO
-  itemName: Meteorite Wand
+  itemName: "\u9695\u77F3\u6CD5\u6756"
   itemID: 0
   rarity: 4
   icon: {fileID: -7320664511521326006, guid: e27c245347f03d2feb01da41c3b3a1dc, type: 3}
   maxStackSize: 1
   tag: 1
-  description: Fire Attribute
+  description: "\u653B\u64CA\uFF1A20x5 \u653B\u901F\uFF1A1.5\n\u5E36\u6709\u71C3\u71D2\u6548\u679CI\n\u964D\u843D5\u9846\u9695\u77F3"
   minPiece: 0
   maxPiece: 0
   shootInterval: 1.5

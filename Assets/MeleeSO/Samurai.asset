@@ -12,15 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e06f990e0bf49e09eaf7073c948a08f, type: 3}
   m_Name: Samurai
   m_EditorClassIdentifier: Assembly-CSharp::MultiWeaponSO
-  itemName: Samurai
+  itemName: "\u6B66\u58EB\u5200"
   itemID: 0
   rarity: 3
   icon: {fileID: 5271604357546552513, guid: b8a65f38b0d688d3589e5788573d89e4, type: 3}
   maxStackSize: 1
   tag: 1
-  description: 'A: Normal attack
-
-    B: Dash'
+  description: "\u5169\u7A2E\u653B\u64CA\u6A21\u5F0F\nA: \u63EE\u64CA\nB: \u885D\u523A\u653B\u64CA\n\u5E36\u6709\u6D41\u8840\u6548\u679CI"
   minPiece: 15
   maxPiece: 25
   shootInterval: 1

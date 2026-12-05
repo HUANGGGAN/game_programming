@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 482b6922d485f5780bb24107ed4cafac, type: 3}
   m_Name: ChestS
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
-  itemName: Chest(S)
+  itemName: "\u5C0F\u5BF6\u7BB1"
   itemID: 0
   rarity: 3
   icon: {fileID: 1752680001992200907, guid: 0f5170d9b2b7e8664b25e825ea0ba89e, type: 3}
   maxStackSize: 3
   tag: 5
-  description: Open at merchant
+  description: "\u5728\u5546\u4EBA\u8655\u958B\u555F"
   minPiece: 0
   maxPiece: 0

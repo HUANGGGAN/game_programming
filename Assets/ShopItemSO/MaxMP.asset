@@ -22,9 +22,9 @@ MonoBehaviour:
     ammoCount: 0
     attackModeIndex: -1
   objectIcon: {fileID: 5241334563011687878, guid: 73486910564265b5bbe0e514a181ec7f, type: 3}
-  objectName: Max MP
+  objectName: "MP\u4E0A\u9650"
   buyOneAtOnce: 0
-  description: Increase max MP by 5
+  description: "\u589E\u52A0MP\u4E0A\u96505"
   SpecialID: 2
   isRandom: 0
   randomCategories: []

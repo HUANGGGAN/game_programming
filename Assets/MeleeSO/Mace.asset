@@ -12,15 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e06f990e0bf49e09eaf7073c948a08f, type: 3}
   m_Name: Mace
   m_EditorClassIdentifier: Assembly-CSharp::MultiWeaponSO
-  itemName: Mace
+  itemName: "\u9435\u9318"
   itemID: 0
   rarity: 3
   icon: {fileID: 8612480020434785557, guid: d384fff777becef42b5a02482c439935, type: 3}
   maxStackSize: 1
   tag: 0
-  description: 'A: Normal attack
-
-    B: Spin attack'
+  description: "\u5169\u7A2E\u653B\u64CA\u6A21\u5F0F\nA: \u63EE\u64CA\nB: \u65CB\u8F49\u653B\u64CA"
   minPiece: 15
   maxPiece: 25
   shootInterval: 1

@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c9b23ec286340b08ef373e529035998, type: 3}
   m_Name: LightBall
   m_EditorClassIdentifier: Assembly-CSharp::LazerSO
-  itemName: Light Ball
+  itemName: "\u5149\u7403"
   itemID: 0
   rarity: 3
   icon: {fileID: -2082787267449734457, guid: 29f3b4e049eb92a8197635c61427c72c, type: 3}
   maxStackSize: 1
   tag: 1
-  description: 
+  description: "\u9433\u5C04\n\u653B\u64CA\uFF1A8 \u653B\u901F\uFF1A0.15\n\u5E36\u6709\u795E\u8056\u4E4B\u529B"
   minPiece: 15
   maxPiece: 25
   shootInterval: 0.15
@@ -67,7 +67,7 @@ MonoBehaviour:
   maxRange: 50
   endpointParticleID: 0
   endpointGlowPrefab: {fileID: 1266394141871317943, guid: 4eea33dc3f9a60a619e6b41ebdf4a40c, type: 3}
-  damage: 10
+  damage: 8
   knockbackForce: 0.5
   effects: []
   attackAttributes: 

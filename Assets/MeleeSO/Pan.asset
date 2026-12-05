@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9defc2eb230c20ce96051b757e77152, type: 3}
   m_Name: Pan
   m_EditorClassIdentifier: Assembly-CSharp::MeleeSO
-  itemName: Pan
+  itemName: "\u611B\u7684\u5E73\u5E95\u934B"
   itemID: 3
   rarity: 2
   icon: {fileID: 5148381696236788057, guid: 1186b10d1e3317bb0b89393fb20b71a8, type: 3}
   maxStackSize: 1
   tag: 1
-  description: 
+  description: "\u70BA\u4EC0\u9EBC\u5927\u5BB6\u90FD\u96E2\u6211\u800C\u53BB\u4E86"
   minPiece: 15
   maxPiece: 25
   shootInterval: 0.5
@@ -34,7 +34,7 @@ MonoBehaviour:
   attackAngle: 110
   attackDamage: 6
   attackDuration: 0.2
-  knockbackForce: 10
+  knockbackForce: 11
   critRate: 0.05
   critMul: 3
   drawAttackRange: 1

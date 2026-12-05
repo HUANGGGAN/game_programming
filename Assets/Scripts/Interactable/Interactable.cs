@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 public class Interactable : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float interactionRange = 1.5f;
-    [SerializeField] private string interactionHint = "Press {Interact} to interact";
+    [SerializeField] private string interactionHint = "按下 {Interact} 互動";
     [SerializeField] private UnityEvent onInteract = new UnityEvent();
 
     private static readonly List<Interactable> activeInteractables = new List<Interactable>();

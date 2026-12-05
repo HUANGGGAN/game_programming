@@ -50,6 +50,7 @@ public class DroppedItemPool : MonoBehaviour
             DroppedItem candidate = items[i];
             if (candidate == null) { items.RemoveAt(i); continue; }
             if (!candidate.gameObject.activeSelf) { available = candidate; continue; }
+            if (candidate.IsCollecting) continue;
             float distance = Distance(candidate.transform.position);
             if (distance > furthestDistance) { furthestDistance = distance; furthest = candidate; }
         }
@@ -68,7 +69,7 @@ public class DroppedItemPool : MonoBehaviour
         if (available == null) available = furthest;
         if (available == null) return;
         available.gameObject.SetActive(false);
-        available.Launch(item, position, scatterRadius, jumpHeight, jumpDuration, count);
+        available.Launch(item, position, scatterRadius, jumpHeight, jumpDuration, count, player);
     }
 
     private void Update()
@@ -76,7 +77,7 @@ public class DroppedItemPool : MonoBehaviour
         ResolvePlayer();
         if (player == null) return;
         foreach (DroppedItem item in items)
-            if (item != null && item.gameObject.activeSelf && Distance(item.transform.position) > despawnDistance)
+            if (item != null && item.gameObject.activeSelf && !item.IsCollecting && Distance(item.transform.position) > despawnDistance)
                 item.gameObject.SetActive(false);
     }
 

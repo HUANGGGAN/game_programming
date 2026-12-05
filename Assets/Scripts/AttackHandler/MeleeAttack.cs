@@ -16,6 +16,7 @@ public interface ITimedWeaponAttackHandler
 public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandler
 {
     private MeleeSO activeWeapon;
+    public bool IsAttacking => activeWeapon != null;
     private Player activeAttacker;
     private Vector2 activeOrigin;
     private Vector2 activeDirection;
@@ -44,6 +45,7 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
 
     private void BeginStrike()
     {
+        activeOrigin = GetActiveOrigin();
         activeDamage = CriticalAttack.RollDamage(activeWeapon.attackDamage, activeWeapon.critRate, activeWeapon.critMul, out activeCritical);
         activeDamageSourceId = DamageSources.Next();
         hitEnemies.Clear();
@@ -54,6 +56,10 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
     private LineRenderer rangeRenderer;
     private Material rangeMaterial;
     private Vector3[] rangePoints;
+
+    private Vector2 GetActiveOrigin() => activeAttacker != null &&
+        (activeWeapon.attackType == 1 || activeWeapon.attackType == 2)
+            ? (Vector2)activeAttacker.transform.position : activeOrigin;
 
     public void SetEquippedWeapon(MeleeSO weapon)
     {
@@ -98,7 +104,7 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
         }
         if (attacking)
         {
-            origin = weapon.attackType == 1 && activeAttacker != null ? (Vector2)activeAttacker.transform.position : activeOrigin;
+            origin = GetActiveOrigin();
             direction = activeDirection;
         }
         float opacity = attacking ? 0.9f : 0.3f;
@@ -135,7 +141,8 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
 
         activeWeapon = meleeWeapon;
         activeAttacker = attacker;
-        activeOrigin = meleeWeapon.attackType == 1 ? (Vector2)attacker.transform.position : origin;
+        activeOrigin = attacker != null && (meleeWeapon.attackType == 1 || meleeWeapon.attackType == 2)
+            ? (Vector2)attacker.transform.position : origin;
         previousDashOrigin = activeOrigin;
         activeDirection = direction.normalized;
         activeDuration = meleeWeapon.attackType == 0 ? Mathf.Max(0f, meleeWeapon.attackDuration) : Mathf.Max(Time.fixedDeltaTime, meleeWeapon.attackDuration);
@@ -185,6 +192,7 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
         // Split long frames at strike boundaries so every spin gets its own hit.
         while (activeWeapon != null && deltaTime > 0f)
         {
+            activeOrigin = GetActiveOrigin();
             ApplyAttack();
             float step = Mathf.Min(deltaTime, activeDuration - elapsedDuration);
             elapsedDuration += step;

@@ -52,7 +52,7 @@ public class Tutorial : MonoBehaviour
     {
         if (item == null) return;
         if (item.tag == ItemTag.Chest)
-            RequestTutorial("locked-chests", "Some chests are locked.\nFind the merchant at home to open them.");
+            RequestTutorial("locked-chests", "有些寶箱上了鎖。\n回家找商人幫忙開啟。");
     }
 
     private void Update()

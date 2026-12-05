@@ -33,6 +33,7 @@ public static class EffectRuntime
     public const int Fire = 1;
     public const int Faint = 2;
     public const int Bleed = 3;
+    public const int MPRegeneration = 4;
     public const int Freeze = 5;
     public const int Shock = 6;
     public const int HPStealing = 7;
@@ -81,7 +82,9 @@ public static class EffectRuntime
             while (true)
             {
                 ActiveEffect matching = activeEffects.Find(effect => effect != null &&
-                    effect.effectID == definition.effectID && effect.level == level && effect.remainTime > 0f);
+                    effect.effectID == definition.effectID && effect.level == level && effect.remainTime > 0f &&
+                    // The player's permanent resting buff must not turn a timed MP effect permanent or upgrade it.
+                    (definition.effectID != MPRegeneration || !float.IsPositiveInfinity(effect.remainTime)));
                 if (matching == null)
                     break;
                 duration = Mathf.Max(duration, matching.remainTime);
@@ -144,7 +147,8 @@ public static class EffectRuntime
 
     public const float TickInterval = 0.5f;
 
-    public static bool Tick(List<ActiveEffect> activeEffects, float deltaTime, Action<float> applyDamage, ref float elapsed, Action<float, int> applyTypedDamage = null)
+    public static bool Tick(List<ActiveEffect> activeEffects, float deltaTime, Action<float> applyDamage, ref float elapsed,
+        Action<float, int> applyTypedDamage = null, Action<int> restoreMP = null)
     {
         if (activeEffects == null || activeEffects.Count == 0)
         {
@@ -156,14 +160,15 @@ public static class EffectRuntime
         while (elapsed >= TickInterval && activeEffects.Count > 0)
         {
             elapsed -= TickInterval;
-            changed |= TickStep(activeEffects, applyDamage, applyTypedDamage);
+            changed |= TickStep(activeEffects, applyDamage, applyTypedDamage, restoreMP);
         }
         if (activeEffects.Count == 0)
             elapsed = 0f;
         return changed;
     }
 
-    private static bool TickStep(List<ActiveEffect> activeEffects, Action<float> applyDamage, Action<float, int> applyTypedDamage)
+    private static bool TickStep(List<ActiveEffect> activeEffects, Action<float> applyDamage, Action<float, int> applyTypedDamage,
+        Action<int> restoreMP)
     {
         bool changed = false;
         var highestLevels = new Dictionary<int, ActiveEffect>();
@@ -188,6 +193,7 @@ public static class EffectRuntime
             float activeDelta = Mathf.Min(TickInterval, Mathf.Max(0f, effect.remainTime));
             if (highestLevels.TryGetValue(effect.effectID, out ActiveEffect highest) && highest == effect && activeDelta > 0f)
             {
+                if (effect.effectID == MPRegeneration) restoreMP?.Invoke(effect.level);
                 if (effect.effectID == Fire || effect.effectID == Bleed || effect.effectID == Shock)
                 {
                     float amount = effect.level * activeDelta * 2.0f;

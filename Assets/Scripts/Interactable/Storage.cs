@@ -4,7 +4,9 @@ public class Storage : Interactable
 {
     [SerializeField] private StorageManager storageManager;
 
-    public override string GetHint() => $"Press {GameInput.Label(GameBinding.Interact)} to open storage";
+    [SerializeField, TextArea] private string storageHint = "按下 {Interact} 開啟儲物箱";
+
+    public override string GetHint() => FormatInteractionHint(storageHint);
 
     public override bool TryInteract()
     {

@@ -17,6 +17,9 @@ public class DecompositionManager : MonoBehaviour
     [Tooltip("Common, Uncommon, Rare, Epic, Legendary, Mythic, in that order.")]
     [SerializeField] private ItemSO[] weaponPieces = new ItemSO[6];
     [SerializeField] private TMP_Text statusText;
+    [Header("Status Messages")]
+    [SerializeField, TextArea] private string decompositionSuccessText = "分解成功。";
+    [SerializeField, TextArea] private string decompositionFailureText = "無法分解，請確認放入的物品及剩餘堆疊空間。";
 
     private readonly List<DecompositionSlot> slots = new List<DecompositionSlot>();
     private readonly List<GameObject> slotFrames = new List<GameObject>();
@@ -157,7 +160,7 @@ public class DecompositionManager : MonoBehaviour
             return;
         bool success = decompositionInventory.TryDecompose(weaponPieces);
         if (statusText != null)
-            statusText.text = success ? "Items decomposed." : "Nothing decomposed. Check piece registrations and stack capacity.";
+            statusText.text = success ? decompositionSuccessText : decompositionFailureText;
         Refresh();
     }
 

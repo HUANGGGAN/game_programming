@@ -26,6 +26,7 @@ public class ShopManager : MonoBehaviour
     [SerializeField] private Transform tabSlotGrid;
     [SerializeField] private DecompositionManager decompositionManager;
     [SerializeField] private TMP_Text statusText;
+    [SerializeField, TextArea] private string purchaseFailureText = "無法購買，請確認持有的貨幣與背包空間。";
 
     [Header("Purchase UI")]
     [SerializeField] private GameObject purchasePanel;
@@ -300,7 +301,7 @@ public class ShopManager : MonoBehaviour
         if (!TryBuy(selectedOffer, purchase_quantity))
         {
             if (statusText != null)
-                statusText.text = "Purchase unavailable. Check your currency and inventory space.";
+                statusText.text = purchaseFailureText;
             return;
         }
         if (gainItemPanel != null)

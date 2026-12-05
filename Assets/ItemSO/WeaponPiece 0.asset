@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 482b6922d485f5780bb24107ed4cafac, type: 3}
   m_Name: WeaponPiece 0
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
-  itemName: Weapon Piece
+  itemName: "\u6B66\u5668\u788E\u7247(\u9285)"
   itemID: 0
   rarity: 1
   icon: {fileID: 8019837989173131833, guid: b4d477ddcce6317a9b525ffb82c98d26, type: 3}
   maxStackSize: 999
   tag: 1
-  description: 
+  description: "\u5728\u5546\u4EBA\u8655\u5408\u6210\u6B66\u5668"
   minPiece: 1
   maxPiece: 1

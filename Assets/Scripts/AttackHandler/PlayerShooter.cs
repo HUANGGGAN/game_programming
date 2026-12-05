@@ -97,6 +97,7 @@ public class PlayerShooter2D : MonoBehaviour
             if (attackHandlers[i] is ITimedWeaponAttackHandler timedHandler)
                 timedHandler.Tick(Time.deltaTime);
         }
+        if (meleeAttack.IsAttacking) player?.NotifyAttack();
 
         if (GameInput.Pressed(GameBinding.ChangeAttackMode) && shootingEnabled)
             inventoryUIController?.TrySwitchEquippedAttackMode();
@@ -165,7 +166,8 @@ public class PlayerShooter2D : MonoBehaviour
             player?.FaceAttack(aimPosition ?? origin + direction);
         }
         else
-            meleeAttack.UpdateRange(equippedWeapon is MeleeSO melee && melee.attackType == 1 && player != null ? (Vector2)player.transform.position : origin, direction);
+            meleeAttack.UpdateRange(equippedWeapon is MeleeSO melee && (melee.attackType == 1 || melee.attackType == 2) && player != null
+                ? (Vector2)player.transform.position : origin, direction);
     }
 
     private void OnDisable()
@@ -479,6 +481,7 @@ public class PlayerShooter2D : MonoBehaviour
             return false;
         }
 
+        player?.NotifyAttack();
         player?.FaceAttack(mouseWorldPos);
         if (equippedWeapon != null)
         {

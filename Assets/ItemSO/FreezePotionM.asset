@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f22712a39be00187d950d83a05b49ea1, type: 3}
   m_Name: FreezePotionM
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableSO
-  itemName: Freeze Potion M
+  itemName: "\u6297\u5BD2\u85E5\u6C34(\u4E2D)"
   itemID: 0
   rarity: 4
   icon: {fileID: -3242816239956492428, guid: 849010521454b7c04aaf1915f8300e89, type: 3}
   maxStackSize: 5
   tag: 0
-  description: Freeze Resistance lv:2 60s
+  description: "\u514D\u75AB2\u7D1A\u5BD2\u51B760\u79D2\n(\u53EF\u4EE5\u62B5\u6297\u5927\u90E8\u5206\u5BD2\u51B7\u653B\u64CA)"
   minPiece: 0
   maxPiece: 0
   id: 14

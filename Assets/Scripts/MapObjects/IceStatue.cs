@@ -62,7 +62,10 @@ public class IceStatue : Interactable
         puzzle = owner;
     }
 
-    public override string GetHint() => charging ? "Stay near the statue" : $"Press {GameInput.Label(GameBinding.Interact)} to deactivate";
+    [Header("Hint Text")]
+    [SerializeField, TextArea] private string chargingHint = "請留在雕像附近";
+    [SerializeField, TextArea] private string deactivateHint = "按下 {Interact} 關閉雕像";
+    public override string GetHint() => FormatInteractionHint(charging ? chargingHint : deactivateHint);
 
     public override bool TryInteract()
     {

@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ec186d1a765adae3aa6d3343c7dd524, type: 3}
   m_Name: Grenade
   m_EditorClassIdentifier: Assembly-CSharp::GunSO
-  itemName: Grenade
+  itemName: "\u624B\u69B4\u5F48"
   itemID: 20
   rarity: 2
   icon: {fileID: -2576084159183346013, guid: e310e9c720829de28ba7c35b50b9907f, type: 3}
   maxStackSize: 15
   tag: 0
-  description: 
+  description: "\u653B\u64CA\uFF1A20 \u653B\u901F\uFF1A0.5\n\u7206\u70B8\n\u6D88\u8017\u54C1"
   minPiece: 1
   maxPiece: 1
   shootInterval: 0.5

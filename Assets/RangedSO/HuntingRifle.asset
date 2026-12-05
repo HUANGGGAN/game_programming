@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ec186d1a765adae3aa6d3343c7dd524, type: 3}
   m_Name: HuntingRifle
   m_EditorClassIdentifier: Assembly-CSharp::GunSO
-  itemName: Hunting Rifle
+  itemName: "\u7375\u69CD"
   itemID: 9
   rarity: 2
   icon: {fileID: 6950184803735107884, guid: 70ed73f485f2f7ed98be356ecd071c07, type: 3}
   maxStackSize: 1
   tag: 0
-  description: 
+  description: "\u653B\u64CA\uFF1A13 \u653B\u901F\uFF1A0.75\n\u7A7F\u900F"
   minPiece: 15
   maxPiece: 25
   shootInterval: 0.75

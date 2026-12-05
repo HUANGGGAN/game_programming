@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ec186d1a765adae3aa6d3343c7dd524, type: 3}
   m_Name: StarGun
   m_EditorClassIdentifier: Assembly-CSharp::GunSO
-  itemName: Star gun
+  itemName: "\u661F\u661F\u69CD"
   itemID: 0
   rarity: 5
   icon: {fileID: 2583222161152059464, guid: f091614d457ed764f84dd792a4298854, type: 3}

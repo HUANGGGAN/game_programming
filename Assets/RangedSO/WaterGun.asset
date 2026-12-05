@@ -12,15 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e06f990e0bf49e09eaf7073c948a08f, type: 3}
   m_Name: WaterGun
   m_EditorClassIdentifier: Assembly-CSharp::MultiWeaponSO
-  itemName: Water Gun
+  itemName: "\u6C34\u69CD"
   itemID: 0
   rarity: 2
   icon: {fileID: -8702762912894191362, guid: 0f650c14efd101ec4a79ad15d90db5c2, type: 3}
   maxStackSize: 1
   tag: 4
-  description: 'A: Water ball
-
-    B: Water jet '
+  description: "\u5169\u7A2E\u653B\u64CA\u6A21\u5F0F\nA: \u6C34\u7403\nB: \u6C34\u67F1\n\u5E36\u6709\u6C34\u7684\u6548\u679C "
   minPiece: 15
   maxPiece: 25
   shootInterval: 1

@@ -6627,7 +6627,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Merchant
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
@@ -6827,7 +6827,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceStatue
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
@@ -15767,7 +15767,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Storage
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
@@ -25081,7 +25081,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceStatue
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
@@ -26635,7 +26635,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceStatue
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
@@ -28777,7 +28777,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceStatue
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
@@ -31787,7 +31787,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IceStatue
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []

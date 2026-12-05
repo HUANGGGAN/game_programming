@@ -1709,7 +1709,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Merchant
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
@@ -2436,18 +2436,15 @@ MonoBehaviour:
   tutorialData: {fileID: 11400000, guid: 8033678455994638ac3d09304cabbf0f, type: 2}
   stages:
   - id: 0
-    title: All done
-    content: Return to main menu and start a new game.
+    title: "\u5168\u90E8\u5B8C\u6210\uFF01"
+    content: "\u56DE\u5230\u4E3B\u756B\u9762\u4E26\u958B\u59CB\u904A\u6232\u5427"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
         m_Calls: []
   - id: 1
-    title: Movement (1 / 12)
-    content: 'Try moving around with WASD
-
-      (You can configure key bindings
-      in pause menu)'
+    title: "\u79FB\u52D5\u6559\u5B78 (1 / 12)"
+    content: "\u900F\u904E{Up}{Left}{Down}{Right}\u79FB\u52D5\n\uFF08\u4F60\u53EF\u4EE5\u5728\u66AB\u505C\u9801\u9762\u5207\u63DB\u8F38\u5165\uFF09"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2465,8 +2462,8 @@ MonoBehaviour:
             m_BoolArgument: 0
           m_CallState: 2
   - id: 2
-    title: Pickup an Item (2 / 12)
-    content: Pickup an item by pressing {Interact}
+    title: "\u64BF\u8D77\u7269\u54C1 (2 / 12)"
+    content: "\u9760\u8FD1\u4E26\u6309\u4E0B{Interact}\u4E92\u52D5"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2484,15 +2481,15 @@ MonoBehaviour:
             m_BoolArgument: 1
           m_CallState: 2
   - id: 3
-    title: Equip (3 / 12)
-    content: Equip your weapon by pressing {Weapon1} / {Weapon2} / {Weapon3} or scrolling.
+    title: "\u88DD\u5099 (3 / 12)"
+    content: "\u6309\u4E0B{Weapon1} / {Weapon2} / {Weapon3}\u6216\u6EFE\u52D5\u4EE5\u5207\u63DB\u6B66\u5668"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
         m_Calls: []
   - id: 4
-    title: Kill the slime (4 / 12)
-    content: Left click to attack.
+    title: "\u64CA\u6BBA\u53F2\u840A\u59C6 (4 / 12)"
+    content: "\u5DE6\u9375\u653B\u64CA"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2510,9 +2507,8 @@ MonoBehaviour:
             m_BoolArgument: 1
           m_CallState: 2
   - id: 5
-    title: Open the chest (5 / 12)
-    content: Open the chest by pressing {Interact}, you can still move around while
-      opening the chest.
+    title: "\u6253\u958B\u5BF6\u7BB1 (5 / 12)"
+    content: "\u6309\u4E0B{Interact}\u958B\u555F\u5BF6\u7BB1\uFF0C\u958B\u555F\u671F\u9593\u53EF\u4EE5\u79FB\u52D5\u6216\u653B\u64CA"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2530,15 +2526,15 @@ MonoBehaviour:
             m_BoolArgument: 1
           m_CallState: 2
   - id: 6
-    title: Reload (6 / 12)
-    content: Press {Reload} to reload.
+    title: "\u88DD\u5B50\u5F48 (6 / 12)"
+    content: "\u6309\u4E0B{Reload}\u88DD\u5B50\u5F48"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
         m_Calls: []
   - id: 7
-    title: Kill the wolf (7 / 12)
-    content: Test your new gun, some weapons consume your MP.
+    title: "\u64CA\u6BBA \u72FC (7 / 12)"
+    content: "\u8A66\u8A66\u770B\u65B0\u6B66\u5668\uFF0C\u6709\u4E9B\u6B66\u5668\u6703\u6D88\u8017MP"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2556,16 +2552,16 @@ MonoBehaviour:
             m_BoolArgument: 1
           m_CallState: 2
   - id: 8
-    title: Potion (8 / 12)
-    content: Open your inventory by pressing {Inventory}, drag the potion to the
-      hotbar. Use the potion by pressing {Consumable1} / {Consumable2} / {Consumable3}.
+    title: "\u85E5\u6C34\u4F7F\u7528 (8 / 12)"
+    content: "\u6309\u4E0B{Inventory}\u6253\u958B\u80CC\u5305, \u4E26\u628A\u85E5\u6C34\u62D6\u5230\u5FEB\u6377\u6B04.
+      \u6309\u4E0B {Consumable1}/{Consumable2}/{Consumable3}\u4F7F\u7528\u5B83\u5011"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
         m_Calls: []
   - id: 9
-    title: Weakness (9 / 12)
-    content: Enemies have weaknesses, try both weapons on this slime.
+    title: "\u5F31\u9EDE (9 / 12)"
+    content: "\u6575\u4EBA\u6709\u4E0D\u540C\u6297\u6027\uFF0C\u8A66\u8A66\u9019\u5169\u628A\u6B66\u5668\u7684\u5DEE\u5225"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2583,9 +2579,8 @@ MonoBehaviour:
             m_BoolArgument: 1
           m_CallState: 2
   - id: 10
-    title: Merchant (10 / 12)
-    content: You can buy items or salvage weapons from the merchant. Try salvaging
-      those wooden clubs and get a new weapon.
+    title: "\u5546\u4EBA (10 / 12)"
+    content: "\u4F60\u53EF\u4EE5\u8DDF\u5546\u4EBA\u8CB7\u6771\u897F\u6216\u5206\u89E3\u7269\u54C1\uFF0C\u8A66\u8A66\u770B\u628A\u90197\u500B\u6728\u68D2\u5206\u89E3\uFF0C\u4E26\u4F7F\u7528\u6B66\u5668\u788E\u7247\u514C\u63DB\u65B0\u7684\u6B66\u5668"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2603,15 +2598,15 @@ MonoBehaviour:
             m_BoolArgument: 1
           m_CallState: 2
   - id: 11
-    title: Attack Mode (11 / 12)
-    content: Some weapons have multiple attack modes, switch them by pressing {ChangeAttackMode}.
+    title: "\u653B\u64CA\u6A21\u5F0F (11 / 12)"
+    content: "\u6709\u4E9B\u6B66\u5668\u6709\u4E0D\u540C\u653B\u64CA\u6A21\u5F0F\uFF08\u5DE6\u4E0A\u89D2\u986F\u793AA/B\uFF09\u3002\u6309\u4E0B{ChangeAttackMode}\u5207\u63DB"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
         m_Calls: []
   - id: 12
-    title: Finish the lava guard (12 / 12)
-    content: Use anything you learned!
+    title: "\u64CA\u6BBA\u706B\u9B54\u50CF (12 / 12)"
+    content: "\u7528\u4F60\u5B78\u5230\u7684\u4E00\u5207\uFF01"
     image: {fileID: 0}
     onRequest:
       m_PersistentCalls:
@@ -2638,8 +2633,6 @@ MonoBehaviour:
   completionY: 390
   slideSpeed: 400
   completionDelay: 2
-  contentSortingOrder: 0
-  doneSortingOrder: 32767
 --- !u!4 &2143856722
 Transform:
   m_ObjectHideFlags: 0

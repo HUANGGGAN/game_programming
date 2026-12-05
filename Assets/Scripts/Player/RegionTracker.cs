@@ -94,8 +94,8 @@ public class RegionTracker : MonoBehaviour
         }
         if (wasHome && !isHome && isActiveAndEnabled && player != null && !player.IsDying)
         {
-            Tutorial.RequestTutorial("leave-home", "Find the tree boss and kill it.\nFeel free to explore the world and arm yourself.\nReturn home to restore HP/MP!");
-            Tutorial.RequestTutorial("death-penalty", "After death, you will lose 20% of your money.\nYou can disable it in the pause menu.");
+            Tutorial.RequestTutorial("leave-home", "找到並擊敗樹王。\n自由探索世界，收集裝備，強化自己。\n回家可以恢復生命與魔力！");
+            Tutorial.RequestTutorial("death-penalty", "死亡後會失去 20% 的金幣。\n你可以在暫停選單關閉死亡懲罰。");
         }
         RegionsChanged?.Invoke(regions);
     }

@@ -87,7 +87,7 @@ public class StorageManager : MonoBehaviour
             slots.Count != InventorySO.universalSlotCount + storageData.SlotCount)
             return false;
         if (!stateManager.RequestState(GameState.Storage)) return false;
-        Tutorial.RequestTutorial("storage-basics", "This is your storage box.");
+        Tutorial.RequestTutorial("storage-basics", "這是你的儲物箱。");
         return true;
     }
 

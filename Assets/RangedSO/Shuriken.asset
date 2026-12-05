@@ -12,15 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e06f990e0bf49e09eaf7073c948a08f, type: 3}
   m_Name: Shuriken
   m_EditorClassIdentifier: Assembly-CSharp::MultiWeaponSO
-  itemName: Shuriken
+  itemName: "\u624B\u88E1\u528D"
   itemID: 0
   rarity: 1
   icon: {fileID: 6348385188075547880, guid: 6b5a14228c74602439b8ad92bc82fb01, type: 3}
   maxStackSize: 1
   tag: 1
-  description: 'A: Throw 1
-
-    B: Throw 3'
+  description: "\u5169\u7A2E\u653B\u64CA\u6A21\u5F0F\nA: \u4E1F\u4E00\u500B\nB: \u4E1F\u4E09\u500B"
   minPiece: 15
   maxPiece: 25
   shootInterval: 1

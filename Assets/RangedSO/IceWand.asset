@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ec186d1a765adae3aa6d3343c7dd524, type: 3}
   m_Name: IceWand
   m_EditorClassIdentifier: Assembly-CSharp::GunSO
-  itemName: IceWand
+  itemName: "\u6CD5\u6756\uFF08\u51B0\uFF09"
   itemID: 0
   rarity: 2
   icon: {fileID: 3711656471350060144, guid: e1d33177b43822207bb0a1d1fc2f6132, type: 3}
   maxStackSize: 1
   tag: 4
-  description: Frost Attribute
+  description: "\u653B\u64CA\uFF1A10 \u653B\u901F\uFF1A0.6\n\u5E36\u6709\u77ED\u66AB\u7684\u5BD2\u51B7\u6548\u679CIV"
   minPiece: 15
   maxPiece: 25
   shootInterval: 0.6

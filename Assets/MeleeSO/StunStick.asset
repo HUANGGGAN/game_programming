@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9defc2eb230c20ce96051b757e77152, type: 3}
   m_Name: StunStick
   m_EditorClassIdentifier: Assembly-CSharp::MeleeSO
-  itemName: StunStick
+  itemName: "\u96FB\u68CD"
   itemID: 0
   rarity: 3
   icon: {fileID: -891294003826522972, guid: 1ef1e3868332b88e090d1e008ae768bb, type: 3}
   maxStackSize: 1
   tag: 1
-  description: 
+  description: "\u653B\u64CA\uFF1A20 \u653B\u901F\uFF1A0.7\n\u5E36\u6709\u96FB\u6975\u6548\u679CII\uFF08\u6C92\u6709\u52D5\u756B\u986F\u793A\uFF09"
   minPiece: 15
   maxPiece: 25
   shootInterval: 0.7
@@ -43,5 +43,5 @@ MonoBehaviour:
   - effectID: 6
     duration: 5
     probability: 1
-    level: 1
+    level: 2
   attackAttributes: 

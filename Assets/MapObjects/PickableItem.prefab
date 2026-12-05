@@ -46,15 +46,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickableItem
   interactionRange: 1.5
-  interactionHint: Press F to interact
+  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
   item: {fileID: 11400000, guid: 7575a7ce492ab24e9b3070871f144ee9, type: 2}
   count: 1
   ammoCount: 0
-  pickupHint: Press F to pick up
-  inventoryFullHint: Inventory full
+  pickupHint: "\u6309\u4e0b {Interact} \u62fe\u53d6"
+  inventoryFullHint: "\u80cc\u5305\u5df2\u6eff"
   inventoryUI: {fileID: 0}
   itemSpriteRenderer: {fileID: 6754841696323916378}
 --- !u!1 &7535806724447738725

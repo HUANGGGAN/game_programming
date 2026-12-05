@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ec186d1a765adae3aa6d3343c7dd524, type: 3}
   m_Name: SawBlade
   m_EditorClassIdentifier: Assembly-CSharp::GunSO
-  itemName: Saw Blade
+  itemName: "\u92F8\u7247"
   itemID: 0
   rarity: 2
   icon: {fileID: -796026350450157388, guid: f19411663e09f8816bd679f3a821c17b, type: 3}
   maxStackSize: 1
   tag: 1
-  description: 
+  description: "\u653B\u64CA\uFF1A10 \u653B\u901F\uFF1A0.8\n\u6253\u5230\u6771\u897F\u6703\u4E82\u98DB"
   minPiece: 15
   maxPiece: 25
   shootInterval: 0.8

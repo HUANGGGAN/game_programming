@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f22712a39be00187d950d83a05b49ea1, type: 3}
   m_Name: ManaPotionM
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableSO
-  itemName: Mana Potion M
+  itemName: "\u85CD\u85E5\u6C34(\u4E2D)"
   itemID: 0
   rarity: 4
   icon: {fileID: 6633073754782117335, guid: ae5fc2e80b39341779fda06937d77d9d, type: 3}
   maxStackSize: 5
   tag: 0
-  description: Add 70 MP
+  description: "\u6062\u5FA970MP"
   minPiece: 0
   maxPiece: 0
   id: 5

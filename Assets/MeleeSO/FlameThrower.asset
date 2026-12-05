@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9defc2eb230c20ce96051b757e77152, type: 3}
   m_Name: FlameThrower
   m_EditorClassIdentifier: Assembly-CSharp::MeleeSO
-  itemName: Flame Thrower
+  itemName: "\u706B\u7130\u5674\u5C04\u5668"
   itemID: 0
   rarity: 3
   icon: {fileID: 2800715737579632502, guid: bcbf12c599460257c8128cc60c625245, type: 3}
   maxStackSize: 1
   tag: 3
-  description: Fire Attribute
+  description: "\u5E36\u6709\u71C3\u71D2\u6548\u679CI"
   minPiece: 15
   maxPiece: 25
   shootInterval: 0.3

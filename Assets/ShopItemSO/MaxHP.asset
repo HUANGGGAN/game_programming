@@ -22,9 +22,9 @@ MonoBehaviour:
     ammoCount: 0
     attackModeIndex: -1
   objectIcon: {fileID: -5278734259511242463, guid: fde8b366a5ae8cd178b0c4a72f8a16bb, type: 3}
-  objectName: Max Health
+  objectName: "HP\u4E0A\u9650"
   buyOneAtOnce: 0
-  description: 'Increase max HP by 5 '
+  description: "\u589E\u52A0HP\u4E0A\u96505 "
   SpecialID: 1
   isRandom: 0
   randomCategories: []

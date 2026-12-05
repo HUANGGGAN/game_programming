@@ -22,13 +22,14 @@ MonoBehaviour:
     ammoCount: 0
     attackModeIndex: -1
   objectIcon: {fileID: 4397867061764829501, guid: a81aad891e8fd5e799890efe4b50b972, type: 3}
-  objectName: Random Weapon II
+  objectName: "\u96A8\u6A5F\u6B66\u5668 II"
   buyOneAtOnce: 1
-  description: '60% Unommon
+  description: '<color=#24A238>60% Unommon</color>
 
-    30% Rare
+    <color=#3380FF>30% Rare</color>
 
-    10% Epic'
+    <color=#B24CE6>10%
+    Epic</color>'
   SpecialID: 0
   isRandom: 1
   randomCategories:

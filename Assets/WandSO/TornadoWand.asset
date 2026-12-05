@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30e5f9bff1f890d9d97eed21a05274bf, type: 3}
   m_Name: TornadoWand
   m_EditorClassIdentifier: Assembly-CSharp::WandSO
-  itemName: New Item
+  itemName: "\u9F8D\u6372\u98A8"
   itemID: 0
   rarity: 4
   icon: {fileID: -2137757197176271574, guid: 0d50ec5ea2c4e3d7e9633e6833925b4d, type: 3}
   maxStackSize: 1
   tag: 1
-  description: 
+  description: "\u53EC\u559A\u9F8D\u6372\u98A8\u5438\u5F15\u6575\u65B9\u602A\u7269(\u5C0Dboss\u7121\u6548)\n\u6642\u9577\uFF1A4"
   minPiece: 0
   maxPiece: 0
   shootInterval: 2

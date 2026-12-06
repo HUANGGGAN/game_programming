@@ -207,6 +207,7 @@ public class Bullet2D : MonoBehaviour
         }
         if (!ImpactsColliders)
         {
+            if (!SweepForImpacts(direction * distance)) return;
             if (reachesTarget)
                 DetonateAtTarget();
             return;
@@ -288,7 +289,9 @@ public class Bullet2D : MonoBehaviour
                 if (other == null || !other.enabled || !other.gameObject.activeInHierarchy ||
                     other.attachedRigidbody == rb || ricochetContacts.Contains(other))
                     continue;
-                bool obstacle = other.CompareTag(obstacleTag);
+                EnergyShieldGlow shield = other.GetComponentInParent<EnergyShieldGlow>();
+                if (shield != null && !shield.Blocks(AttackAttributes)) continue;
+                bool obstacle = (shield != null && shield.Blocks(AttackAttributes)) || other.CompareTag(obstacleTag);
                 EnemyChase enemy = EnemyChase.FindDamageTarget(other);
                 if (!obstacle && (enemy == null || !enemy.isActiveAndEnabled || enemy.CurrentHealth <= 0f))
                     continue;
@@ -309,6 +312,13 @@ public class Bullet2D : MonoBehaviour
 
             if (hitCollider != null)
             {
+                EnergyShieldGlow shield = hitCollider.GetComponentInParent<EnergyShieldGlow>();
+                if (shield != null && shield.Blocks(AttackAttributes))
+                {
+                    shield.Flash(false);
+                    Deactivate();
+                    return;
+                }
                 // Each distinct contact can damage the same enemy again after separation.
                 BeginDamageSource();
                 ricochetVelocity = direction * speed;
@@ -367,7 +377,7 @@ public class Bullet2D : MonoBehaviour
         if (hasImpacted || !gameObject.activeInHierarchy)
             return false;
         float distance = displacement.magnitude;
-        if (!ImpactsColliders || distance <= Mathf.Epsilon)
+        if (distance <= Mathf.Epsilon)
             return true;
         Vector2 direction = displacement / distance;
         ContactFilter2D filter = new ContactFilter2D();
@@ -394,6 +404,20 @@ public class Bullet2D : MonoBehaviour
             if (other == null || !other.enabled || !other.gameObject.activeInHierarchy || other.attachedRigidbody == rb)
                 continue;
 
+            EnergyShieldGlow shield = other.GetComponentInParent<EnergyShieldGlow>();
+            if (shield != null)
+            {
+                if (shield.Blocks(AttackAttributes))
+                {
+                    rb.position = origin + direction * hit.distance;
+                    transform.position = new Vector3(rb.position.x, rb.position.y, transform.position.z);
+                    shield.Flash(false);
+                    Deactivate();
+                    return false;
+                }
+                continue;
+            }
+            if (!ImpactsColliders) continue;
             bool isObstacle = other.CompareTag(obstacleTag);
             EnemyChase enemy = EnemyChase.FindDamageTarget(other);
             if (!isObstacle && enemy == null)

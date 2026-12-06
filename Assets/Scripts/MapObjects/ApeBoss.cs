@@ -1,0 +1,152 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.AI;
+
+/// <summary>Ape encounter actor. Movement and skills start after the entrance.</summary>
+public partial class ApeBoss : EnemyChase
+{
+    [SerializeField, Min(1f)] private float health = 500f;
+    [SerializeField, Min(0f)] private float moveSpeed = 3f;
+    [SerializeField, Min(0f)] private float deathFadeDuration = 2f;
+    [SerializeField, Min(0f)] private float deathShakeAmount = 0.15f;
+    protected override EnemySO EnemyData => null;
+    protected override float HealthCapacity => Mathf.Max(1f, health);
+    protected override float MovementSpeed => spinActive ? spin.speed : moveSpeed;
+    protected override float EffectMovementMultiplier => 1f;
+    protected override bool OwnsDamageCollider(Collider2D hit) => hit.GetComponentInParent<EnergyShieldGlow>() == null;
+    protected override int MaxEffectLevel => 3;
+    protected override bool DespawnWhenFarAway => false;
+    protected override bool CanReceiveKnockback => false;
+    protected override bool CancelAttackOnHit => false;
+    protected override IEnemyAttackModule CreateAttackModule() => null;
+    public override bool ShowWorldHealthBar => false;
+    public bool IsDead { get; private set; }
+    public event Action Died;
+    private bool combatEnabled;
+    private SpriteRenderer[] visuals;
+    private Color[] originalColors;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        if (EnemySprite != null && EnemySprite.transform == transform)
+        {
+            SpriteRenderer original = EnemySprite;
+            var child = new GameObject("Ape Visual");
+            child.transform.SetParent(transform, false);
+            SpriteRenderer image = child.AddComponent<SpriteRenderer>();
+            image.sprite = original.sprite;
+            image.color = original.color;
+            image.sharedMaterial = original.sharedMaterial;
+            image.sortingLayerID = original.sortingLayerID;
+            image.sortingOrder = original.sortingOrder;
+            image.flipX = original.flipX;
+            image.flipY = original.flipY;
+            original.enabled = false;
+            EnemySprite = image;
+        }
+    }
+
+    protected override void OnEnable()
+    {
+        IsDead = false;
+        combatEnabled = false;
+        base.OnEnable();
+        Agent.enabled = false;
+        GetComponent<Rigidbody2D>().simulated = false;
+        visuals = GetComponentsInChildren<SpriteRenderer>(true);
+        originalColors = Array.ConvertAll(visuals, visual => visual.color);
+        InitializeCombat();
+    }
+
+    public void BeginFight()
+    {
+        combatEnabled = true;
+        // This is an XY NavMesh: height offset must not lift the actor off its navigation plane.
+        Agent.baseOffset = 0f;
+        Agent.updatePosition = true;
+        GetComponent<Rigidbody2D>().simulated = true;
+        NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = Agent.agentTypeID, areaMask = Agent.areaMask };
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 1f, filter))
+        {
+            transform.position = hit.position;
+            Agent.enabled = true;
+            Agent.Warp(hit.position);
+        }
+        else Debug.LogWarning("ApeBoss landing is outside its NavMesh; movement remains disabled.", this);
+        jumpReady = spinReady = shieldReady = throwReady = Time.time + Mathf.Max(0.1f, initialSkillDelay);
+        fightRoutine = StartCoroutine(FightLoop());
+    }
+
+    protected override void UpdateMovement()
+    {
+        // Positioning and skills own movement; do not directly chase the player.
+    }
+
+    public override bool TakeDamage(float amount, Vector2 direction, float force, int sourceId, float sourceDuration,
+        int[] attributes = null, EnemyDamageKind damageKind = EnemyDamageKind.Other, bool isCritical = false)
+    {
+        if (!combatEnabled || IsDead) return false;
+        if (HasIceShield)
+        {
+            if (amount <= 0f || (sourceId != 0 && !CanTakeDamageFromSource(sourceId, sourceDuration))) return false;
+            bool fire = EnergyShieldGlow.IsFire(attributes);
+            if (iceShield != null) iceShield.Flash(fire);
+            if (!fire) return false;
+            float lost = Mathf.Min(shieldHealth, amount);
+            shieldHealth -= lost;
+            EnemyFeedbackPool.Damaged(this, lost, isCritical, attributes);
+            if (shieldHealth <= 0f)
+            {
+                shieldReady = Time.time + Mathf.Max(0.1f, shieldCooldown);
+                if (iceShield != null) iceShield.Break();
+            }
+            return true;
+        }
+        return base.TakeDamage(amount, direction, force, sourceId, sourceDuration, attributes, damageKind, isCritical);
+    }
+
+    public override void ApplyEffects(EffectDefinition[] effects, float probabilityMultiplier = 1f, Action<int, int> restoreAttacker = null)
+    {
+        if (HasIceShield || !combatEnabled || IsDead || effects == null) return;
+        base.ApplyEffects(Array.FindAll(effects, effect => effect != null &&
+            (effectResistances == null || Array.IndexOf(effectResistances, effect.effectID) < 0)), probabilityMultiplier, restoreAttacker);
+    }
+
+    protected override void Die()
+    {
+        if (IsDead) return;
+        IsDead = true;
+        combatEnabled = false;
+        StopCombat();
+        base.Die();
+        Died?.Invoke();
+    }
+
+    protected override IEnumerator DeactivateAfterDeath()
+    {
+        Vector3 position = transform.position;
+        float elapsed = 0f;
+        while (elapsed < deathFadeDuration)
+        {
+            float alpha = 1f - elapsed / deathFadeDuration;
+            for (int i = 0; i < visuals.Length; i++)
+                if (visuals[i] != null) visuals[i].color = new Color(1f, 0f, 0f, originalColors[i].a * alpha);
+            if (Time.deltaTime > 0f) transform.position = position + (Vector3)(UnityEngine.Random.insideUnitCircle * deathShakeAmount);
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+        transform.position = position;
+        gameObject.SetActive(false);
+    }
+
+    protected override void OnDisable()
+    {
+        StopCombat();
+        base.OnDisable();
+        if (visuals == null) return;
+        for (int i = 0; i < visuals.Length; i++)
+            if (visuals[i] != null) visuals[i].color = originalColors[i];
+    }
+}

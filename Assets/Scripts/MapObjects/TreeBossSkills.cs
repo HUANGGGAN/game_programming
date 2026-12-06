@@ -3,6 +3,11 @@ using UnityEngine;
 
 public partial class TreeBoss
 {
+    [Header("Skill Checklist (Testing)")]
+    [SerializeField] private bool enablePoke = true;
+    [SerializeField] private bool enableSummon = true;
+    [SerializeField] private bool enableVines = true;
+
     [Header("Poke Skill")]
     [SerializeField] private GameObject circleAttackIndicatorPrefab;
     [SerializeField, Min(0.1f)] private float pokeAttackCDTime = 5f;
@@ -121,12 +126,13 @@ public partial class TreeBoss
         pokeCooldown -= dt;
         summonCooldown -= dt;
         vineCooldown -= dt;
-        if (pokeCooldown <= 0f && pokesRemaining == 0)
+        if (enablePoke && pokeCooldown <= 0f && pokesRemaining == 0)
         {
             pokeCooldown = Mathf.Max(0.1f, pokeAttackCDTime - phase * 0.5f);
             pokesRemaining = pokeAttackCount + phase;
             nextPoke = 0f;
         }
+        if (!enablePoke) pokesRemaining = 0;
         if (pokesRemaining > 0)
         {
             nextPoke -= dt;
@@ -137,12 +143,12 @@ public partial class TreeBoss
                 nextPoke += Mathf.Max(0.01f, pokeAttackInterval - phase * 0.05f);
             }
         }
-        if (summonCooldown <= 0f)
+        if (enableSummon && summonCooldown <= 0f)
         {
             summonCooldown = Mathf.Max(0.1f, summonCDTime - phase * 2f);
             SummonSlimes();
         }
-        if (vineCooldown <= 0f)
+        if (enableVines && vineCooldown <= 0f)
         {
             vineCooldown = Mathf.Max(0.1f, vineCDTime);
             for (int i = 0; i < 1 + phase; i++)

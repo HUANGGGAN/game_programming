@@ -19,7 +19,7 @@ public class HealthBar : MonoBehaviour, IPlayerBar
     private Color originalFillColor;
     private bool hasOriginalFillColor;
 
-    public void SetShielded(bool shielded)
+    public void SetShielded(bool shielded, Color? shieldColor = null)
     {
         if (fillImage == null)
             return;
@@ -30,7 +30,7 @@ public class HealthBar : MonoBehaviour, IPlayerBar
             hasOriginalFillColor = true;
         }
         fillImage.color = shielded
-            ? new Color(0.8f, 0.8f, 0.8f, originalFillColor.a)
+            ? (shieldColor ?? new Color(0.8f, 0.8f, 0.8f, originalFillColor.a))
             : originalFillColor;
     }
 

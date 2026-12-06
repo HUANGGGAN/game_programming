@@ -11,7 +11,8 @@ public enum RegionType
     Lavarock = 4,
     Fire = 8,
     Frozen = 16,
-    Home = 32
+    Home = 32,
+    IceWater = 64
 }
 
 /// <summary>Attach to a region object with one or more 2D colliders, normally triggers.</summary>

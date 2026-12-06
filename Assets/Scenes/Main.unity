@@ -2343,6 +2343,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1524848391}
+  - {fileID: 743485803}
   m_Father: {fileID: 677423433}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
@@ -2365,6 +2366,7 @@ MonoBehaviour:
   boss: {fileID: 0}
   treeBoss: {fileID: 0}
   inventoryManager: {fileID: 677423434}
+  healthValueText: {fileID: 0}
   visibleAlpha: 1
 --- !u!225 &71894045
 CanvasGroup:
@@ -3102,7 +3104,7 @@ GameObject:
   - component: {fileID: 138584248}
   - component: {fileID: 138584247}
   - component: {fileID: 138584246}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: ChargeBarBG
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5299,7 +5301,7 @@ GameObject:
   - component: {fileID: 286790714}
   - component: {fileID: 286790716}
   - component: {fileID: 286790715}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: BlizzardEffect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5433,7 +5435,7 @@ Transform:
   m_GameObject: {fileID: 290029295}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -36.01, y: 7.08, z: -9}
+  m_LocalPosition: {x: -35.7, y: 4.6, z: -9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -11597,7 +11599,7 @@ Transform:
   m_GameObject: {fileID: 373050038}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -36.01, y: 7.08, z: -9}
+  m_LocalPosition: {x: -35.7, y: 4.6, z: -9}
   m_LocalScale: {x: 0.97809, y: 0.98190457, z: 0.97809}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14196,7 +14198,7 @@ GameObject:
   - component: {fileID: 533663970}
   - component: {fileID: 533663968}
   - component: {fileID: 533663967}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -14295,8 +14297,14 @@ MonoBehaviour:
   manaBar: {fileID: 416603232}
   playerSpriteRenderer: {fileID: 533663972}
   front: {fileID: 4334783836991956000, guid: 8ed8cc248dcf358afb61bc91413d24e9, type: 3}
+  rightBottom: {fileID: 3029804396617997010, guid: dd599a49250577d3e931d1c65201109e, type: 3}
+  right: {fileID: 2966388318634517685, guid: 5a77ed13c044ca6b4a43da23c6a8cc3d, type: 3}
+  topRight: {fileID: 20969733296920345, guid: b9de3398ab072fa3d97978d6f2fe0e28, type: 3}
   back: {fileID: -8135125573922160655, guid: 9fea7c8b500354f8cb3b87ec4530a264, type: 3}
   waterFront: {fileID: -6658664694885034110, guid: 585c53035e42bafa2a4fa9402215c0ae, type: 3}
+  waterRightBottom: {fileID: -7495517896051535906, guid: 42bbc355f35e3583fa55c86b898ddbcc, type: 3}
+  waterRight: {fileID: -1743544593395375921, guid: 0bfb8ec7f07d53bdba0c0cf0390ab9d2, type: 3}
+  waterTopRight: {fileID: 1566447904881600405, guid: fecad611ae60535ccb6026e96306a492, type: 3}
   waterBack: {fileID: -9064912799024281019, guid: 2ab11b3c086e5303da73122ae4da21b7, type: 3}
   weaponHolder: {fileID: 760470568}
   damageFlash: {fileID: 1244540283}
@@ -14374,7 +14382,7 @@ Transform:
   m_GameObject: {fileID: 533663966}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -36.01, y: 7.08, z: 1}
+  m_LocalPosition: {x: -35.7, y: 4.6, z: 1}
   m_LocalScale: {x: 0.2, y: 0.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16193,7 +16201,7 @@ GameObject:
   - component: {fileID: 652951569}
   - component: {fileID: 652951568}
   - component: {fileID: 652951567}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -18041,6 +18049,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 733733194}
   m_CullTransparentMesh: 1
+--- !u!1 &743485802
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 743485803}
+  - component: {fileID: 743485805}
+  - component: {fileID: 743485804}
+  m_Layer: 5
+  m_Name: BossImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &743485803
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743485802}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 71894043}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -395, y: 5.9}
+  m_SizeDelta: {x: 120, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &743485804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743485802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: -3655069766335852980, guid: fc82d930fc74b45e2a8640650daee3fc, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &743485805
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743485802}
+  m_CullTransparentMesh: 1
 --- !u!1 &748422741
 GameObject:
   m_ObjectHideFlags: 0
@@ -18311,7 +18394,7 @@ GameObject:
   - component: {fileID: 760470568}
   - component: {fileID: 760470567}
   - component: {fileID: 760470566}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: WeaponHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19052,7 +19135,7 @@ GameObject:
   m_Component:
   - component: {fileID: 805932434}
   - component: {fileID: 805932435}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: WeaponAnimator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -20635,7 +20718,7 @@ GameObject:
   - component: {fileID: 920880872}
   - component: {fileID: 920880874}
   - component: {fileID: 920880873}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: PlayerEffectHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22652,7 +22735,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1095106031}
   - component: {fileID: 1095106032}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: WeaponImage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -25442,16 +25525,19 @@ MonoBehaviour:
   effects:
   - id: 1
     prefab: {fileID: 6783108580333915302, guid: 15d8a1c43b7f2fc59b1ede5f22542758, type: 3}
-    initialPoolSize: 5
+    initialPoolSize: 0
   - id: 2
     prefab: {fileID: 627166806990617296, guid: 4e506b8195064cf3ba42ebceeae18144, type: 3}
-    initialPoolSize: 5
+    initialPoolSize: 0
   - id: 3
     prefab: {fileID: 2801416059600279413, guid: f3575b6f12c245c68a26ccadf7cc3fd1, type: 3}
-    initialPoolSize: 5
+    initialPoolSize: 0
   - id: 4
     prefab: {fileID: 3975898559325245288, guid: 811490df4a1dcaeb08b6f94770bb8ff0, type: 3}
-    initialPoolSize: 5
+    initialPoolSize: 0
+  - id: 5
+    prefab: {fileID: 4521183073559072497, guid: f3e66733068c6181685b4ad51a9b353a, type: 3}
+    initialPoolSize: 0
 --- !u!4 &1409559441
 Transform:
   m_ObjectHideFlags: 0
@@ -34003,7 +34089,7 @@ GameObject:
   - component: {fileID: 2006422667}
   - component: {fileID: 2006422666}
   - component: {fileID: 2006422665}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: InteractionHint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -34065,8 +34151,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 5822e6f77e0b4ccb6858d53f0c0df6ee, type: 2}
-  m_sharedMaterial: {fileID: 1571140008487356840, guid: 5822e6f77e0b4ccb6858d53f0c0df6ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f49962c2192778fb7a9190f2347a2fd8, type: 2}
+  m_sharedMaterial: {fileID: -8404618870135815049, guid: f49962c2192778fb7a9190f2347a2fd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -34761,7 +34847,7 @@ GameObject:
   - component: {fileID: 2064733587}
   - component: {fileID: 2064733589}
   - component: {fileID: 2064733588}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: ChargeBarFill
   m_TagString: Untagged
   m_Icon: {fileID: 0}

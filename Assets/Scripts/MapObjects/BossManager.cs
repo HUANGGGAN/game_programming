@@ -2,9 +2,11 @@ using System.Collections;
 using UnityEngine;
 using Unity.Cinemachine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
 public class BossManager : MonoBehaviour
 {
+    [Header("Both Bosses - Save Progress")]
     [SerializeField, Tooltip("Globally unique save ID for this boss encounter.")]
     private string saveID;
     public string SaveID => saveID;
@@ -21,8 +23,9 @@ public class BossManager : MonoBehaviour
     private void ApplyDefeatedMapState()
     {
         state = EncounterState.Died;
-        if (treeBoss != null) treeBoss.gameObject.SetActive(false);
+        if (EncounterBoss != null) EncounterBoss.gameObject.SetActive(false);
         if (bossTrigger != null) bossTrigger.enabled = false;
+        if (banana != null) { banana.SetAvailable(false); banana.gameObject.SetActive(false); }
         if (sealDoor != null) sealDoor.SetActive(false);
         if (bossPanel != null) bossPanel.SetActive(false);
         MapObjectLoadManager.SetTreasureVisible(treasure, true);
@@ -30,20 +33,54 @@ public class BossManager : MonoBehaviour
 
     public enum EncounterState { Sleeping, Active, Died, Awakening, Dying, Resetting }
 
-    [Header("Tree Boss Encounter")]
-    [SerializeField] private TreeBoss treeBoss;
-    [SerializeField] private Collider2D bossTrigger;
+    [Header("Both Bosses - Arena and UI")]
     [SerializeField] private GameObject bossPanel;
-    [SerializeField, Tooltip("Existing scene object activated when TreeBoss dies.")]
+    [SerializeField] private Image bossImage;
+    [SerializeField] private Sprite treeBossPortrait;
+    [SerializeField] private Sprite apeBossPortrait;
+    [SerializeField, Tooltip("Existing treasure object revealed when this boss encounter is completed.")]
     private GameObject treasure;
+    [SerializeField] private GameObject sealDoor;
+
+    [Header("Both Bosses - Camera")]
+    [SerializeField] private CinemachineCamera playerCamera;
+    [SerializeField, Min(0.01f)] private float cameraBlendTime = 1.5f;
+
+    [Header("Tree Boss Only - Boss and Trigger")]
+    [SerializeField, Tooltip("Assign for a Tree encounter; leave Ape Boss unassigned.")]
+    private TreeBoss treeBoss;
+    [SerializeField] private Collider2D bossTrigger;
+
+    [Header("Tree Boss Only - Arena Camera")]
     [SerializeField] private Vector2 treeArenaCenter = new Vector2(-135f, 14.5f);
     [SerializeField, Min(0.01f), Tooltip("Exact visible arena width in world units. Pixel Perfect zoom is suspended during the encounter.")]
     private float treeArenaWidth = 30f;
+    [Header("Tree Boss Only - Awakening")]
     [SerializeField, Min(0f)] private float awakeningDuration = 2f;
     [SerializeField, Min(0f)] private float awakeningCameraShake = 0.12f;
-    [SerializeField] private GameObject sealDoor;
-    [SerializeField] private CinemachineCamera playerCamera;
-    [SerializeField, Min(0.01f)] private float cameraBlendTime = 1.5f;
+
+    [Header("Ape Boss Only - Boss and Banana")]
+    [SerializeField, Tooltip("Assign for an Ape encounter; leave Tree Boss and Boss Trigger unassigned.")]
+    private ApeBoss apeBoss;
+    [SerializeField] private ApeBossBanana banana;
+
+    [Header("Ape Boss Only - Entrance and Landing")]
+    [SerializeField] private GameObject circleAttackIndicatorPrefab;
+    [SerializeField, Min(0.01f)] private float apeEntranceDuration = 1f;
+    [SerializeField, Min(0f)] private float apeJumpHeight = 10f;
+    [SerializeField, Min(0f), Tooltip("Fallback landing radius when the indicator has no root CircleCollider2D.")]
+    private float apeLandingRadius = 3f;
+    [SerializeField, Min(0f)] private float apeAirShakeAmount = 0.05f;
+    [SerializeField, Min(0f)] private float apeLandingShakeDuration = 0.4f;
+    [SerializeField, Min(0f)] private float apeLandingShakeAmount = 0.35f;
+    [Header("Ape Boss Only - Arena Camera")]
+    [SerializeField] private float apeArenaLeft = 95f;
+    [SerializeField] private float apeArenaRight = 125f;
+    private GameObject entranceIndicator;
+    private Vector3 impactCameraPosition;
+    private bool impactShaking;
+    private bool IsApe => apeBoss != null;
+    private EnemyChase EncounterBoss => IsApe ? (EnemyChase)apeBoss : treeBoss;
 
     private EncounterState state;
     private CinemachineBrain brain;
@@ -73,9 +110,9 @@ public class BossManager : MonoBehaviour
         if (playerCamera == null)
             playerCamera = FindFirstObjectByType<CinemachineCamera>();
 
-        if (treeBoss == null || bossTrigger == null || sealDoor == null || playerCamera == null || brain == null)
+        if (EncounterBoss == null || (IsApe ? banana == null || circleAttackIndicatorPrefab == null || circleAttackIndicatorPrefab.transform.Find("FillPart") == null : bossTrigger == null) || sealDoor == null || playerCamera == null || brain == null)
         {
-            Debug.LogError("BossManager needs a TreeBoss, Boss Trigger collider, Seal Door, player Cinemachine camera, and main-camera CinemachineBrain.", this);
+            Debug.LogError("Assign the boss, its trigger (Tree: collider; Ape: banana and circle indicator with FillPart), Seal Door, player camera and main-camera CinemachineBrain.", this);
             enabled = false;
             return;
         }
@@ -83,13 +120,24 @@ public class BossManager : MonoBehaviour
         state = EncounterState.Sleeping;
         EnsurePixelPerfectExtension(playerCamera);
         if (treasure != null) treasure.SetActive(false);
-        treeBoss.Died += OnBossDied;
-        treeBoss.CheckpointReached += OnCheckpointReached;
-        treeBoss.gameObject.SetActive(false);
-        bossTrigger.isTrigger = true;
-        BossEncounterTrigger trigger = bossTrigger.GetComponent<BossEncounterTrigger>();
-        if (trigger == null) trigger = bossTrigger.gameObject.AddComponent<BossEncounterTrigger>();
-        trigger.Initialize(this);
+        if (IsApe)
+        {
+            apeBoss.Died += OnBossDied;
+            apeBoss.CameraShakeRequested += OnApeImpact;
+            banana.Initialize(this);
+            banana.SetAvailable(true);
+            if (bossTrigger != null) bossTrigger.enabled = false;
+        }
+        else
+        {
+            treeBoss.Died += OnBossDied;
+            treeBoss.CheckpointReached += OnCheckpointReached;
+            bossTrigger.isTrigger = true;
+            BossEncounterTrigger trigger = bossTrigger.GetComponent<BossEncounterTrigger>();
+            if (trigger == null) trigger = bossTrigger.gameObject.AddComponent<BossEncounterTrigger>();
+            trigger.Initialize(this);
+        }
+        EncounterBoss.gameObject.SetActive(false);
         ResolveBossPanel();
         if (bossPanel != null)
         {
@@ -106,14 +154,24 @@ public class BossManager : MonoBehaviour
             BossHealthBar bar = FindFirstObjectByType<BossHealthBar>(FindObjectsInactive.Include);
             if (bar != null) bossPanel = bar.gameObject;
         }
+        if (bossPanel != null && bossImage == null)
+            foreach (Image image in bossPanel.GetComponentsInChildren<Image>(true))
+                if (image.name == "BossImage") { bossImage = image; break; }
+        if (bossImage != null)
+        {
+            Sprite portrait = IsApe ? apeBossPortrait : treeBossPortrait;
+            SpriteRenderer visual = EncounterBoss != null ? EncounterBoss.GetComponentInChildren<SpriteRenderer>(true) : null;
+            bossImage.sprite = portrait != null ? portrait : visual != null ? visual.sprite : null;
+            bossImage.enabled = bossImage.sprite != null;
+        }
         if (bossPanel != null)
             foreach (BossHealthBar bar in bossPanel.GetComponentsInChildren<BossHealthBar>(true))
-                bar.SetBoss(treeBoss);
+                if (IsApe) bar.SetBoss(apeBoss); else bar.SetBoss(treeBoss);
     }
 
     private void Update()
     {
-        if ((state == EncounterState.Active || state == EncounterState.Awakening) && arenaCamera != null)
+        if ((state == EncounterState.Active || (!IsApe && state == EncounterState.Awakening)) && arenaCamera != null)
             UpdateArenaLens();
     }
 
@@ -137,17 +195,117 @@ public class BossManager : MonoBehaviour
         arenaCamera.OutputChannel = playerCamera.OutputChannel;
         arenaCamera.Lens = playerCamera.Lens;
         // Default horizontal bounds: -150 to -120.
-        cameraObject.transform.position = SnapCameraPosition(new Vector3(treeArenaCenter.x, treeArenaCenter.y, outputCamera.transform.position.z));
+        Vector2 center = IsApe ? new Vector2((apeArenaLeft + apeArenaRight) * 0.5f, banana.transform.position.y) : treeArenaCenter;
+        cameraObject.transform.position = SnapCameraPosition(new Vector3(center.x, center.y, outputCamera.transform.position.z));
         cameraObject.transform.rotation = Quaternion.identity;
-        UpdateArenaLens();
+        if (!IsApe) UpdateArenaLens();
         arenaCamera.Priority = (int)playerCamera.Priority + 1;
         ConfigureEncounterBlends();
 
         state = EncounterState.Awakening;
-        cameraObject.SetActive(true);
+        if (!IsApe) cameraObject.SetActive(true);
+        if (IsApe) banana.SetAvailable(false);
         sealDoor.SetActive(true);
         EnemyPoolSpawner.Instance?.DespawnAll();
-        encounterRoutine = StartCoroutine(AwakenTreeBoss());
+        encounterRoutine = StartCoroutine(IsApe ? AwakenApeBoss() : AwakenTreeBoss());
+    }
+
+    private IEnumerator AwakenApeBoss()
+    {
+        Vector3 landing = banana.transform.position;
+        entranceIndicator = Instantiate(circleAttackIndicatorPrefab, landing, Quaternion.identity, transform);
+        Transform fill = entranceIndicator.transform.Find("FillPart");
+        if (fill == null)
+        {
+            Debug.LogError("Ape entrance indicator needs a FillPart child.", this);
+            OnPlayerDied();
+            yield break;
+        }
+        Vector3 fillScale = fill.localScale;
+        CircleCollider2D circle = entranceIndicator.GetComponent<CircleCollider2D>();
+        float radius = circle != null ? circle.radius * Mathf.Max(Mathf.Abs(circle.transform.lossyScale.x), Mathf.Abs(circle.transform.lossyScale.y)) : apeLandingRadius;
+        Vector2 impactCenter = circle != null ? (Vector2)circle.transform.TransformPoint(circle.offset) : (Vector2)landing;
+        foreach (Collider2D area in entranceIndicator.GetComponentsInChildren<Collider2D>(true)) area.enabled = false;
+        fill.localScale = Vector3.zero;
+        entranceIndicator.SetActive(true);
+        apeBoss.transform.position = landing + Vector3.up * apeJumpHeight;
+        apeBoss.gameObject.SetActive(true);
+        if (bossPanel != null) bossPanel.SetActive(true);
+        // Hold the current view during the jump; frame the arena after the impact.
+        arenaCamera.transform.position = outputCamera.transform.position;
+        arenaCamera.Lens = playerCamera.Lens;
+        arenaCamera.gameObject.SetActive(true);
+        impactCameraPosition = arenaCamera.transform.position;
+        impactShaking = true;
+        float elapsed = 0f;
+        while (elapsed < apeEntranceDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, apeEntranceDuration));
+            fill.localScale = fillScale * t;
+            if (Time.deltaTime > 0f)
+                arenaCamera.transform.position = SnapCameraPosition(impactCameraPosition + (Vector3)(Random.insideUnitCircle * apeAirShakeAmount));
+            apeBoss.transform.position = landing + Vector3.up * (apeJumpHeight * (1f - t * t));
+            yield return null;
+        }
+        fill.localScale = fillScale;
+        apeBoss.transform.position = landing;
+        ParticlePool.Instance?.Play("5", landing);
+        banana.gameObject.SetActive(false);
+        if (encounterPlayer != null && !encounterPlayer.IsDying &&
+            ((Vector2)encounterPlayer.transform.position - impactCenter).sqrMagnitude <= radius * radius)
+        {
+            float health = encounterPlayer.Data.currentHealth;
+            encounterPlayer.TakeDamage(CalculateLandingDamage(health));
+            encounterPlayer.ApplyEffects(new[] { new EffectDefinition { effectID = EffectRuntime.Faint, duration = 7f, level = 1 } });
+            Vector2 away = (Vector2)encounterPlayer.transform.position - impactCenter;
+            encounterPlayer.ApplyKnockback(away.sqrMagnitude > 0f ? away.normalized : Vector2.down, 10f);
+        }
+        Destroy(entranceIndicator);
+        entranceIndicator = null;
+        // Increase the shake on impact, retaining the same stable camera origin.
+        elapsed = 0f;
+        while (elapsed < apeLandingShakeDuration)
+        {
+            if (Time.deltaTime > 0f)
+                arenaCamera.transform.position = SnapCameraPosition(impactCameraPosition + (Vector3)(Random.insideUnitCircle * apeLandingShakeAmount));
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+        arenaCamera.transform.position = impactCameraPosition;
+        impactShaking = false;
+        LensSettings fromLens = arenaCamera.Lens;
+        Vector3 target = new Vector3((apeArenaLeft + apeArenaRight) * 0.5f, landing.y, impactCameraPosition.z);
+        float targetSize = Mathf.Max(0.01f, Mathf.Abs(apeArenaRight - apeArenaLeft)) * 0.5f / Mathf.Max(0.01f, outputCamera.aspect);
+        elapsed = 0f;
+        while (elapsed < cameraBlendTime)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / Mathf.Max(0.01f, cameraBlendTime)));
+            arenaCamera.transform.position = SnapCameraPosition(Vector3.Lerp(impactCameraPosition, target, t));
+            LensSettings lens = fromLens;
+            lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
+            lens.OrthographicSize = Mathf.Lerp(fromLens.OrthographicSize, targetSize, t);
+            arenaCamera.Lens = lens;
+            yield return null;
+        }
+        arenaCamera.transform.position = SnapCameraPosition(target);
+        UpdateArenaLens();
+        while (brain != null && brain.IsBlending) yield return null;
+        apeBoss.ConfigureEncounterArena(new Vector2((apeArenaLeft + apeArenaRight) * 0.5f, landing.y));
+        apeBoss.BeginFight();
+        state = EncounterState.Active;
+        encounterRoutine = null;
+    }
+
+    private static float CalculateLandingDamage(float health) => Mathf.Max(0f, Mathf.Min(health * 0.5f, health - 1f));
+
+    private void ClearApeEntrance()
+    {
+        if (entranceIndicator != null) Destroy(entranceIndicator);
+        entranceIndicator = null;
+        if (impactShaking && arenaCamera != null) arenaCamera.transform.position = impactCameraPosition;
+        impactShaking = false;
     }
 
     private IEnumerator AwakenTreeBoss()
@@ -179,7 +337,7 @@ public class BossManager : MonoBehaviour
     {
         LensSettings lens = arenaCamera.Lens;
         lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
-        lens.OrthographicSize = Mathf.Max(0.01f, treeArenaWidth) * 0.5f / Mathf.Max(0.01f, outputCamera.aspect);
+        lens.OrthographicSize = Mathf.Max(0.01f, IsApe ? Mathf.Abs(apeArenaRight - apeArenaLeft) : treeArenaWidth) * 0.5f / Mathf.Max(0.01f, outputCamera.aspect);
         arenaCamera.Lens = lens;
     }
 
@@ -228,7 +386,7 @@ public class BossManager : MonoBehaviour
         if (bossTrigger != null) bossTrigger.enabled = false;
         state = EncounterState.Dying;
         progressManager?.SaveBossDefeated(saveID);
-        MapObjectLoadManager.SetTreasureVisible(treasure, true);
+        if (!IsApe) MapObjectLoadManager.SetTreasureVisible(treasure, true);
         LeaveBossState();
         StopCheckpointShake();
         if (bossPanel != null) bossPanel.SetActive(false);
@@ -255,20 +413,23 @@ public class BossManager : MonoBehaviour
         if (encounterRoutine != null) StopCoroutine(encounterRoutine);
         encounterRoutine = null;
         StopCheckpointShake();
-        if (treeBoss != null) treeBoss.gameObject.SetActive(false);
+        if (EncounterBoss != null) EncounterBoss.gameObject.SetActive(false);
         if (bossPanel != null) bossPanel.SetActive(false);
         if (sealDoor != null) sealDoor.SetActive(false);
         state = EncounterState.Died;
+        if (IsApe) MapObjectLoadManager.SetTreasureVisible(treasure, true);
         RestoreCameraSettings();
     }
 
     private void OnPlayerDied()
     {
         if (bossDefeated) return;
+        ClearApeEntrance();
+        if (banana != null) { banana.gameObject.SetActive(true); banana.SetAvailable(true); }
         if (encounterRoutine != null) StopCoroutine(encounterRoutine);
         encounterRoutine = null;
         StopCheckpointShake();
-        if (treeBoss != null) treeBoss.gameObject.SetActive(false);
+        if (EncounterBoss != null) EncounterBoss.gameObject.SetActive(false);
         if (bossPanel != null) bossPanel.SetActive(false);
         if (sealDoor != null) sealDoor.SetActive(false);
         LeaveBossState();
@@ -298,13 +459,22 @@ public class BossManager : MonoBehaviour
         checkpointShakeRoutine = StartCoroutine(ShakeCheckpointCamera());
     }
 
-    private IEnumerator ShakeCheckpointCamera()
+    private void OnApeImpact(float amount)
+    {
+        if (state != EncounterState.Active || arenaCamera == null) return;
+        StopCheckpointShake();
+        checkpointCameraPosition = arenaCamera.transform.position;
+        checkpointShakeRoutine = StartCoroutine(ShakeCheckpointCamera(0.35f, amount));
+    }
+
+    private IEnumerator ShakeCheckpointCamera(float duration = 1f, float amount = -1f)
     {
         float elapsed = 0f;
-        while (elapsed < 1f && arenaCamera != null)
+        if (amount < 0f) amount = awakeningCameraShake;
+        while (elapsed < duration && arenaCamera != null)
         {
             if (Time.deltaTime > 0f)
-                arenaCamera.transform.position = SnapCameraPosition(checkpointCameraPosition + (Vector3)(Random.insideUnitCircle * awakeningCameraShake));
+                arenaCamera.transform.position = SnapCameraPosition(checkpointCameraPosition + (Vector3)(Random.insideUnitCircle * amount));
             yield return null;
             elapsed += Time.deltaTime;
         }
@@ -323,11 +493,12 @@ public class BossManager : MonoBehaviour
     private IEnumerator FinishTreeBossEncounter()
     {
         // TreeBoss owns the red fade and body shake. Keep the arena sealed until it finishes.
-        while (treeBoss != null && treeBoss.gameObject.activeSelf) yield return null;
+        while (EncounterBoss != null && EncounterBoss.gameObject.activeSelf) yield return null;
         state = EncounterState.Died;
         arenaCamera.gameObject.SetActive(false);
         yield return RestoreAfterBlend();
         if (sealDoor != null) sealDoor.SetActive(false);
+        if (IsApe) MapObjectLoadManager.SetTreasureVisible(treasure, true);
         encounterRoutine = null;
     }
 
@@ -358,6 +529,12 @@ public class BossManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        ClearApeEntrance();
+        if (apeBoss != null)
+        {
+            apeBoss.Died -= OnBossDied;
+            apeBoss.CameraShakeRequested -= OnApeImpact;
+        }
         if (treeBoss != null)
         {
             treeBoss.Died -= OnBossDied;

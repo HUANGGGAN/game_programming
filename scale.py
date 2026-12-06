@@ -2,8 +2,8 @@ import os
 from PIL import Image
 
 # 設定資料夾路徑
-input_dir = "v6"          # 來源資料夾
-output_dir = "v6_512"     # 輸出資料夾
+input_dir = "v4"          # 來源資料夾
+output_dir = "v4_512"     # 輸出資料夾
 
 # 目標長邊尺寸
 target_long_side = 512

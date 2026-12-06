@@ -145,6 +145,7 @@ public class PlayerShooter2D : MonoBehaviour
         if (waterBlocksAttacks || (equippedWeapon is not MeleeSO && !firingLazer))
             return;
 
+        weaponHolder?.RefreshPose();
         Transform weaponTransform = weaponHolder != null ? weaponHolder.transform : transform;
         Vector2 direction = weaponTransform.right;
         Vector2? aimPosition = null;
@@ -159,7 +160,13 @@ public class PlayerShooter2D : MonoBehaviour
                 direction = aim.normalized;
         }
 
-        Vector2 origin = weaponTransform.TransformPoint(equippedWeapon.firePointOffset);
+        Vector2 origin = weaponHolder != null ? weaponHolder.GetMuzzlePosition(equippedWeapon)
+            : (Vector2)weaponTransform.TransformPoint(equippedWeapon.firePointOffset);
+        if (weaponHolder != null && weaponHolder.IsRanged)
+        {
+            direction = weaponHolder.GetShotDirection(origin);
+            aimPosition = weaponHolder.AimTarget;
+        }
         if (firingLazer)
         {
             lazerAttack.UpdateBeam((LazerSO)equippedWeapon, origin, direction, aimPosition);
@@ -446,9 +453,11 @@ public class PlayerShooter2D : MonoBehaviour
             return false;
         }
 
+        weaponHolder?.RefreshPose();
+        if (equippedWeapon is MeleeSO && weaponHolder != null) player?.FaceAttack(weaponHolder.AimTarget);
         Transform weaponTransform = weaponHolder != null ? weaponHolder.transform : transform;
-        Vector3 aimOrigin = weaponTransform.position;
-        Vector3 firePointPosition = weaponTransform.TransformPoint(equippedWeapon.firePointOffset);
+        Vector3 firePointPosition = weaponHolder != null ? (Vector3)weaponHolder.GetMuzzlePosition(equippedWeapon)
+            : weaponTransform.TransformPoint(equippedWeapon.firePointOffset);
         if (firePoint != null)
         {
             firePoint.position = firePointPosition;
@@ -471,7 +480,17 @@ public class PlayerShooter2D : MonoBehaviour
         mouseWorldPos.z = 0f;
 
         // 3. Calculate direction vector snapshot
-        Vector2 shootDirection = ((Vector2)mouseWorldPos - (Vector2)aimOrigin).normalized;
+        Vector2 shootDirection;
+        if (weaponHolder != null && weaponHolder.IsRanged)
+        {
+            mouseWorldPos = weaponHolder.AimTarget;
+            shootDirection = weaponHolder.GetShotDirection(spawnPosition);
+        }
+        else
+        {
+            Vector2 aim = (Vector2)mouseWorldPos - (player != null ? (Vector2)player.transform.position : (Vector2)weaponTransform.position);
+            shootDirection = aim.sqrMagnitude > Mathf.Epsilon ? aim.normalized : (Vector2)weaponTransform.right;
+        }
 
         meleeAttack.SetWeaponHolder(weaponHolder);
         MeleeSO meleeWeapon = equippedWeapon as MeleeSO;

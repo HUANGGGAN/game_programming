@@ -28,6 +28,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
     protected virtual void OnKnockbackStarting() { }
     protected virtual void OnMeleeAttackCompleted(AttackIndicator indicator) { }
     protected virtual float MovementSpeed => speed;
+    protected virtual float EffectMovementMultiplier => EffectRuntime.GetMovementMultiplier(activeEffects);
     protected virtual EnemyAttackType AttackType => EnemyData != null ? EnemyData.attackType : EnemyAttackType.Melee;
     private IEnemyAttackModule attackModule;
 
@@ -230,7 +231,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
             return;
         }
 
-        agent.speed = MovementSpeed * EffectRuntime.GetMovementMultiplier(activeEffects);
+        agent.speed = MovementSpeed * EffectMovementMultiplier;
         if (attackModule != null && attackModule.IsAttacking)
         {
             attackModule.Tick(player);

@@ -11,13 +11,24 @@ public class Player : MonoBehaviour, IEffectSource
     [SerializeField] private HealthBar healthBar;
     [SerializeField] private HealthBar manaBar;
     [SerializeField] private SpriteRenderer playerSpriteRenderer;
+    [Header("Facing Sprites - Normal")]
     [SerializeField] private Sprite front;
+    [SerializeField] private Sprite rightBottom;
+    [SerializeField] private Sprite right;
+    [SerializeField] private Sprite topRight;
     [SerializeField] private Sprite back;
+    [Header("Facing Sprites - Water")]
     [SerializeField] private Sprite waterFront;
+    [SerializeField] private Sprite waterRightBottom;
+    [SerializeField] private Sprite waterRight;
+    [SerializeField] private Sprite waterTopRight;
     [SerializeField] private Sprite waterBack;
     [SerializeField] private WeaponHolder weaponHolder;
     private bool showingFront = true;
+    private Vector2 facingDirection = Vector2.down;
     private int lastAttackFacingFrame = -1;
+    [SerializeField, Min(0f)] private float attackFacingHoldDuration = 0.2f;
+    private float attackFacingHoldUntil;
 
     [Header("Damage & Respawn")]
     [SerializeField] private CanvasGroup damageFlash;
@@ -157,6 +168,7 @@ public class Player : MonoBehaviour, IEffectSource
         if (weaponHolder == null)
             weaponHolder = GetComponentInChildren<WeaponHolder>(true);
         showingFront = back == null || playerSpriteRenderer == null || playerSpriteRenderer.sprite != back;
+        facingDirection = showingFront ? Vector2.down : Vector2.up;
         weaponHolder?.SetPlayerFacing(playerSpriteRenderer, showingFront);
 
         if (GetComponent<RegionTracker>() == null)
@@ -604,10 +616,16 @@ public class Player : MonoBehaviour, IEffectSource
     private void FaceTowardCursor()
     {
         // Refresh the region-specific sprite even while standing still.
-        SetFacing(showingFront);
+        if (weaponHolder != null && weaponHolder.IsRanged)
+        {
+            weaponHolder.RefreshPose();
+            SetFacing(weaponHolder.AimDirection);
+            return;
+        }
+        SetFacing(facingDirection);
         bool attemptingAttack = Mouse.current != null && Mouse.current.leftButton.isPressed;
-        if (!attemptingAttack && lastAttackFacingFrame != Time.frameCount && _inputVector.y != 0f)
-            SetFacing(_inputVector.y <= 0f);
+        if (!attemptingAttack && Time.time >= attackFacingHoldUntil && lastAttackFacingFrame != Time.frameCount && _inputVector.sqrMagnitude > Mathf.Epsilon)
+            SetFacing(_inputVector);
         if (Mouse.current == null || mainCamera == null || playerSpriteRenderer == null)
             return;
 
@@ -618,7 +636,6 @@ public class Player : MonoBehaviour, IEffectSource
             Mathf.Abs(mainCamera.transform.position.z - transform.position.z)
         ));
 
-        playerSpriteRenderer.flipX = mouseWorldPosition.x < transform.position.x;
         if (attemptingAttack)
             FaceAttack(mouseWorldPosition);
     }
@@ -626,21 +643,53 @@ public class Player : MonoBehaviour, IEffectSource
     public void FaceAttack(Vector2 targetPosition)
     {
         lastAttackFacingFrame = Time.frameCount;
-        SetFacing(targetPosition.y <= transform.position.y);
+        attackFacingHoldUntil = Time.time + Mathf.Max(0f, attackFacingHoldDuration);
+        Vector2 direction = targetPosition - (Vector2)transform.position;
+        float deadZone = weaponHolder != null ? weaponHolder.MinimumAimDistance : 0.6f;
+        if (weaponHolder != null && weaponHolder.IsRanged)
+        {
+            weaponHolder.RefreshPose();
+            SetFacing(weaponHolder.AimDirection);
+        }
+        else if (direction.sqrMagnitude >= deadZone * deadZone) SetFacing(direction);
     }
 
-    private void SetFacing(bool faceFront)
+    private void SetFacing(Vector2 direction)
     {
-        showingFront = faceFront;
-        Sprite facingSprite = showingFront ? front : back;
+        if (direction.sqrMagnitude > Mathf.Epsilon) facingDirection = direction.normalized;
+        // Mirror the three right-facing sprites for left-facing directions.
+        // Eight equal 45-degree sectors use the five authored images.
+        float angle = Mathf.Atan2(facingDirection.y, Mathf.Abs(facingDirection.x)) * Mathf.Rad2Deg;
+        int sector = Mathf.Clamp(Mathf.FloorToInt((angle + 112.5f) / 45f), 0, 4);
+        showingFront = sector <= 2;
+        Sprite facingSprite = GetFacingSprite(sector, false);
         if (regionTracker != null && regionTracker.IsInWater)
         {
-            Sprite waterSprite = showingFront ? waterFront : waterBack;
+            Sprite waterSprite = GetFacingSprite(sector, true);
             if (waterSprite != null) facingSprite = waterSprite;
         }
-        if (facingSprite != null && playerSpriteRenderer != null)
-            playerSpriteRenderer.sprite = facingSprite;
-        weaponHolder?.SetPlayerFacing(playerSpriteRenderer, showingFront);
+        if (facingSprite == null) facingSprite = showingFront ? front : back;
+        if (playerSpriteRenderer != null)
+        {
+            if (facingSprite != null) playerSpriteRenderer.sprite = facingSprite;
+            playerSpriteRenderer.flipX = facingDirection.x < 0f;
+        }
+        int horizontalFacing = sector == 0 || sector == 4 ? 0 : facingDirection.x < 0f ? -1 : 1;
+        Vector2 weaponFacing = Quaternion.Euler(0f, 0f, (sector - 2) * 45f) * Vector2.right;
+        if (horizontalFacing < 0) weaponFacing.x = -weaponFacing.x;
+        weaponHolder?.SetPlayerFacing(playerSpriteRenderer, showingFront, horizontalFacing, weaponFacing);
+    }
+
+    private Sprite GetFacingSprite(int sector, bool water)
+    {
+        switch (sector)
+        {
+            case 0: return water ? waterFront : front;
+            case 1: return water ? waterRightBottom : rightBottom;
+            case 2: return water ? waterRight : right;
+            case 3: return water ? waterTopRight : topRight;
+            default: return water ? waterBack : back;
+        }
     }
 
     public void CancelEncounterForMenu() => TeleportedHome?.Invoke();

@@ -11,7 +11,7 @@ public class RegionTracker : MonoBehaviour
     private float nextEffectRefresh;
     private const float EffectRefreshInterval = 1f;
     public RegionType CurrentRegions { get; private set; }
-    public bool IsInWater => IsInRegion(RegionType.Water);
+    public bool IsInWater => IsInRegion(RegionType.Water) || IsInRegion(RegionType.IceWater);
     public float MovementMultiplier => IsInRegion(RegionType.Lava) ? 0.3f : IsInWater ? 0.6f : 1f;
     public event Action<RegionType> RegionsChanged;
 
@@ -66,7 +66,8 @@ public class RegionTracker : MonoBehaviour
             else if (IsInRegion(RegionType.Lavarock)) ApplyHazard(EffectRuntime.Fire, 2, 2f);
             else if (IsInRegion(RegionType.Fire)) ApplyHazard(EffectRuntime.Fire, 1, 5f);
         }
-        if (IsInRegion(RegionType.Frozen)) ApplyHazard(EffectRuntime.Freeze, 1, 5f);
+        if (IsInRegion(RegionType.IceWater)) ApplyHazard(EffectRuntime.Freeze, 3, 2f);
+        else if (IsInRegion(RegionType.Frozen)) ApplyHazard(EffectRuntime.Freeze, 1, 5f);
     }
 
     private void ApplyHazard(int effectID, int level, float duration)

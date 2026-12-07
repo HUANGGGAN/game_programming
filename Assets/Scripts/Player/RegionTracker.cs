@@ -8,6 +8,8 @@ public class RegionTracker : MonoBehaviour
     private Collider2D[] playerColliders;
     private Player player;
     [SerializeField] private RegionEnemySpawner regionEnemySpawner;
+    [Header("Tutorial Text")]
+    [SerializeField, TextArea] private string deathPenaltyTutorialText = "死亡時會掉落全部金幣，以及掉落物與寶箱物品。\n回到死亡地點可以從遺體取回，不會扣除金幣。\n返回主選單後，遺體與尚未取回的物品會消失。\n你可以在暫停選單關閉死亡懲罰。";
     private float nextEffectRefresh;
     private const float EffectRefreshInterval = 1f;
     public RegionType CurrentRegions { get; private set; }
@@ -115,8 +117,8 @@ public class RegionTracker : MonoBehaviour
         }
         if (wasHome && !isHome && isActiveAndEnabled && player != null && !player.IsDying)
         {
-            Tutorial.RequestTutorial("leave-home", "找到並擊敗樹王。\n自由探索世界，收集裝備，強化自己。\n回家可以恢復生命與魔力！");
-            Tutorial.RequestTutorial("death-penalty", "死亡後會失去 20% 的金幣。\n你可以在暫停選單關閉死亡懲罰。");
+            Tutorial.RequestTutorial("leave-home", "找到並擊敗樹王和雪猿。\n自由探索世界，收集裝備，強化自己。\n回家可以恢復HP/MP");
+            Tutorial.RequestTutorial("death-penalty", deathPenaltyTutorialText);
         }
         RegionsChanged?.Invoke(regions);
     }

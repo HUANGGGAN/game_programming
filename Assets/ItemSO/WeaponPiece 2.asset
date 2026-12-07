@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 3
   icon: {fileID: 2341649020116572202, guid: 745d3d4899ce27524bc51d43df674029, type: 3}
   maxStackSize: 999
-  tag: 1
+  tag: 6
   description: "\u5728\u5546\u4EBA\u8655\u5408\u6210\u6B66\u5668"
   minPiece: 1
   maxPiece: 1

@@ -14,6 +14,8 @@ public class EnemyChase : MonoBehaviour, IEffectSource
     [Header("Enemy Data")]
     [SerializeField] private EnemySO enemyData;
     protected virtual EnemySO EnemyData => enemyData;
+    protected virtual int[] ResistanceAttributes => EnemyData != null ? EnemyData.resistances : null;
+    protected virtual int[] WeaknessAttributes => EnemyData != null ? EnemyData.weaknesses : null;
     protected virtual int MaxEffectLevel => int.MaxValue;
     protected virtual bool GrantDeathRewards => true;
 
@@ -490,7 +492,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     public virtual void ApplyEffects(EffectDefinition[] effects, float probabilityMultiplier = 1f, System.Action<int, int> restoreAttacker = null)
     {
-        if (EffectRuntime.Apply(activeEffects, effects, probabilityMultiplier, EnemyData != null ? EnemyData.resistances : null,
+        if (EffectRuntime.Apply(activeEffects, effects, probabilityMultiplier, ResistanceAttributes,
             restoreAttacker, !isDying, maxLevel: MaxEffectLevel))
             EffectsChanged?.Invoke();
     }
@@ -521,11 +523,11 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     protected virtual float GetAttackDamageMultiplier(int[] attackAttributes)
     {
-        if (EnemyData == null || attackAttributes == null || attackAttributes.Length == 0)
+        if (attackAttributes == null || attackAttributes.Length == 0)
             return 1f;
 
-        bool resisted = HasMatchingAttribute(attackAttributes, EnemyData.resistances);
-        bool weakened = HasMatchingAttribute(attackAttributes, EnemyData.weaknesses);
+        bool resisted = HasMatchingAttribute(attackAttributes, ResistanceAttributes);
+        bool weakened = HasMatchingAttribute(attackAttributes, WeaknessAttributes);
         float multiplier = 1f;
         if (resisted)
             multiplier *= 0.25f;

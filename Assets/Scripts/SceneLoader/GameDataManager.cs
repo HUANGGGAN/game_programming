@@ -215,6 +215,8 @@ public sealed class GameDataManager : MonoBehaviour
                 slot.ammoCount == snapshot.ammoCount && slot.attackModeIndex == snapshot.attackModeIndex;
         }
         public void Clear() => Data.Clear();
+        public List<InventorySlotData> ExtractDeathDrops() => Data.ExtractDeathDrops();
+        public int RecoverDeathDrop(InventorySlotData source) => Data.RecoverDeathDrop(source);
         public bool TryGiveItemInstance(InventorySlotData item)
         {
             if (item == null || item.item == null) return false;

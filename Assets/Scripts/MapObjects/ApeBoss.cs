@@ -8,11 +8,14 @@ public partial class ApeBoss : EnemyChase
 {
     [SerializeField, Min(1f)] private float health = 500f;
     [SerializeField, Min(0f)] private float moveSpeed = 3f;
+    [Header("Death Rewards and Presentation")]
+    [SerializeField, Min(0)] private int deathMoney = 100;
+    protected override bool GrantDeathRewards => false;
     [SerializeField, Min(0f)] private float deathFadeDuration = 2f;
     [SerializeField, Min(0f)] private float deathShakeAmount = 0.15f;
     protected override EnemySO EnemyData => null;
     protected override float HealthCapacity => Mathf.Max(1f, health);
-    protected override float MovementSpeed => spinActive ? spin.speed : moveSpeed;
+    protected override float MovementSpeed => spinActive ? CurrentSpinSpeed : CurrentBaseSpeed;
     protected override float EffectMovementMultiplier => 1f;
     protected override bool OwnsDamageCollider(Collider2D hit) => hit.GetComponentInParent<EnergyShieldGlow>() == null;
     protected override int MaxEffectLevel => 3;
@@ -24,6 +27,7 @@ public partial class ApeBoss : EnemyChase
     public bool IsDead { get; private set; }
     public event Action Died;
     private bool combatEnabled;
+    private int enteredStage = 1;
     private SpriteRenderer[] visuals;
     private Color[] originalColors;
 
@@ -84,6 +88,79 @@ public partial class ApeBoss : EnemyChase
         // Positioning and skills own movement; do not directly chase the player.
     }
 
+    protected override void Update()
+    {
+        base.Update();
+        CheckStageTransition();
+        if (combatEnabled && !IsDead && shieldBreakStunned)
+        {
+            StopMoving();
+            GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+            if (Time.time < shieldBreakStunEndsAt) return;
+            shieldBreakStunned = false;
+            SetShieldBreakVisual(false);
+            fightRoutine = StartCoroutine(FightLoop());
+        }
+        if (combatEnabled && !IsDead && HasIceShield && Time.time >= shieldExpiresAt)
+            BreakIceShield(expired: true);
+    }
+
+    private void CheckStageTransition()
+    {
+        if (!combatEnabled || IsDead) return;
+        int stage = IsThirdStage ? 3 : IsSecondStage ? 2 : 1;
+        if (stage <= enteredStage) return;
+        // A hit crossing both thresholds enters stage three with one stun.
+        enteredStage = stage;
+        BeginShieldBreakStun();
+        if (stageTransitionShakeAmount > 0f)
+            CameraShakeRequested?.Invoke(stageTransitionShakeAmount);
+    }
+
+    public void NotifyBlockedShieldAttack()
+    {
+        if (!combatEnabled || IsDead || !HasIceShield || shieldTutorialRequested) return;
+        shieldTutorialRequested = true;
+        Tutorial.RequestTutorial("ape-ice-shield", shieldTutorialText);
+    }
+
+    private void BreakIceShield(bool expired = false)
+    {
+        shieldHealth = 0f;
+        shieldExpiresAt = float.PositiveInfinity;
+        shieldReady = Time.time + Mathf.Max(0.1f, shieldCooldown);
+        if (iceShield != null) iceShield.Break();
+        if (!expired) BeginShieldBreakStun();
+    }
+
+    private void SetShieldBreakVisual(bool visible)
+    {
+        if (shieldBreakEffectVisual != null && shieldBreakEffectVisual != gameObject &&
+            !transform.IsChildOf(shieldBreakEffectVisual.transform))
+            shieldBreakEffectVisual.SetActive(visible);
+    }
+
+    private void BeginShieldBreakStun()
+    {
+        if (fightRoutine != null) StopCoroutine(fightRoutine);
+        fightRoutine = null;
+        // Cancel the current skill, including airborne movement and active hit areas.
+        EndFlight(false);
+        spinActive = false;
+        if (spinCollider != null) spinCollider.enabled = false;
+        throwIndicator?.Hide();
+        if (jumpTelegraph != null) Destroy(jumpTelegraph);
+        jumpTelegraph = null;
+        StopMoving();
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        body.linearVelocity = Vector2.zero;
+        body.angularVelocity = 0f;
+        RestoreNormalVisual();
+        shieldBreakStunned = true;
+        shieldBreakStunEndsAt = Time.time + Mathf.Max(0f, shieldBreakStunDuration);
+        SetShieldBreakVisual(true);
+    }
+
     public override bool TakeDamage(float amount, Vector2 direction, float force, int sourceId, float sourceDuration,
         int[] attributes = null, EnemyDamageKind damageKind = EnemyDamageKind.Other, bool isCritical = false)
     {
@@ -99,19 +176,19 @@ public partial class ApeBoss : EnemyChase
             EnemyFeedbackPool.Damaged(this, lost, isCritical, attributes);
             if (shieldHealth <= 0f)
             {
-                shieldReady = Time.time + Mathf.Max(0.1f, shieldCooldown);
-                if (iceShield != null) iceShield.Break();
+                BreakIceShield();
             }
             return true;
         }
-        return base.TakeDamage(amount, direction, force, sourceId, sourceDuration, attributes, damageKind, isCritical);
+        bool damaged = base.TakeDamage(amount, direction, force, sourceId, sourceDuration, attributes, damageKind, isCritical);
+        if (damaged) CheckStageTransition();
+        return damaged;
     }
 
     public override void ApplyEffects(EffectDefinition[] effects, float probabilityMultiplier = 1f, Action<int, int> restoreAttacker = null)
     {
         if (HasIceShield || !combatEnabled || IsDead || effects == null) return;
-        base.ApplyEffects(Array.FindAll(effects, effect => effect != null &&
-            (effectResistances == null || Array.IndexOf(effectResistances, effect.effectID) < 0)), probabilityMultiplier, restoreAttacker);
+        base.ApplyEffects(effects, probabilityMultiplier, restoreAttacker);
     }
 
     protected override void Die()
@@ -138,6 +215,15 @@ public partial class ApeBoss : EnemyChase
             elapsed += Time.deltaTime;
         }
         transform.position = position;
+        for (int i = 0; i < visuals.Length; i++)
+            if (visuals[i] != null)
+            {
+                Color color = visuals[i].color;
+                color.a = 0f;
+                visuals[i].color = color;
+            }
+        EnemyFeedbackPool.RewardBoss(PlayerTarget != null ? PlayerTarget.GetComponentInParent<Player>() : null,
+            position, deathMoney);
         gameObject.SetActive(false);
     }
 

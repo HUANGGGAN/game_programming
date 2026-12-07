@@ -15,13 +15,13 @@ MonoBehaviour:
   bulletId: 0
   bulletSprite: {fileID: 2156130286732872039, guid: a6019da0b621ff11d888526c4826c94e, type: 3}
   preserveAngle: 0
-  imageScale: {x: 1, y: 1}
+  imageScale: {x: 0.8, y: 0.8}
   ParticleID: 0
   tint: {r: 0.08018869, g: 1, b: 0.9365196, a: 1}
   spinningSpeed: 90
-  colliderSize: {x: 2, y: 2}
-  damage: 15
-  speed: 12
+  colliderSize: {x: 1.5, y: 1.5}
+  damage: 10
+  speed: 10
   lifetime: 3
   isPiercing: 0
   bulletMode: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
   explosiveDamage: 20
   effects:
   - effectID: 5
-    duration: 4
+    duration: 3
     probability: 0.75
     level: 4
   attackAttributes: 

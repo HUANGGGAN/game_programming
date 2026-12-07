@@ -31,6 +31,12 @@ public class Player : MonoBehaviour, IEffectSource
     private float attackFacingHoldUntil;
 
     [Header("Damage & Respawn")]
+    [SerializeField, Tooltip("Optional corpse prefab with DeadBody and a sprite. Without one, a body is created using Dead Body Sprite or the player's sprite.")]
+    private DeadBody deadBodyPrefab;
+    [SerializeField] private Sprite deadBodySprite;
+    [SerializeField, TextArea] private string deathRecoveryTutorialText = "死亡時掉落的金幣與物品會留在遺體中。\n回到死亡地點，按下 {Interact} 就能取回全部物品與金幣。\n若背包已滿，可整理背包後再次拾取。\n返回主選單後，尚未取回的遺體與物品將消失。";
+    private bool droppedDeathLoot;
+    private DeadBody pendingDeadBody;
     [SerializeField] private CanvasGroup damageFlash;
     [SerializeField, Min(0.01f)] private float damageFlashSpeed = 3f;
     private float damageFlashRemaining;
@@ -396,6 +402,8 @@ public class Player : MonoBehaviour, IEffectSource
     {
         if (IsDying) return;
         IsDying = true;
+        droppedDeathLoot = false;
+        if (GameOptions.DeathPenalty) DropDeathLoot();
         movementLocks.Clear();
         RestoreMovementConstraints();
         Died?.Invoke();
@@ -432,13 +440,50 @@ public class Player : MonoBehaviour, IEffectSource
         _rb.angularVelocity = 0f;
         playerData.Heal(playerData.maxHealth);
         playerData.RestoreMP(playerData.maxMP);
-        if (GameOptions.DeathPenalty)
-            playerData.SetMoney((int)((long)Mathf.Max(0, playerData.money) * 80 / 100));
         UpdatePlayerBarsFromData();
         RestoreDeathPresentation();
         Physics2D.SyncTransforms();
         regionTracker?.RefreshRegions();
+        if (pendingDeadBody != null)
+        {
+            pendingDeadBody.gameObject.SetActive(true);
+            pendingDeadBody = null;
+        }
+        if (droppedDeathLoot)
+            Tutorial.RequestTutorial("death-recovery", deathRecoveryTutorialText.Replace("{Interact}", GameInput.Label(GameBinding.Interact)));
         deathRoutine = null;
+    }
+
+    private void DropDeathLoot()
+    {
+        GameDataManager data = GameDataManager.Instance;
+        if (data == null) return;
+        DeadBody body;
+        if (deadBodyPrefab != null) body = Instantiate(deadBodyPrefab, transform.position, Quaternion.identity);
+        else
+        {
+            var root = new GameObject("DeadBody");
+            root.transform.position = transform.position;
+            body = root.AddComponent<DeadBody>();
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            SpriteRenderer image = visual.AddComponent<SpriteRenderer>();
+            image.sprite = deadBodySprite != null ? deadBodySprite : playerSpriteRenderer != null ? playerSpriteRenderer.sprite : front;
+            if (playerSpriteRenderer != null)
+            {
+                visual.transform.localScale = playerSpriteRenderer.transform.lossyScale;
+                image.sortingLayerID = playerSpriteRenderer.sortingLayerID;
+                image.sortingOrder = playerSpriteRenderer.sortingOrder;
+            }
+        }
+        // A streamed chunk unloading must not discard unrecovered loot.
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(body.gameObject, gameObject.scene);
+        body.gameObject.SetActive(false);
+        body.Initialize(data.Player.money, data.Inventory.ExtractDeathDrops());
+        data.Player.SetMoney(0);
+        pendingDeadBody = body;
+        droppedDeathLoot = true;
+        FindFirstObjectByType<InventoryUIController>(FindObjectsInactive.Include)?.RefreshUI();
     }
 
     private void RestoreDeathPresentation()

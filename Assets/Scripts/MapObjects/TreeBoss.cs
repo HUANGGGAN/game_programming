@@ -6,10 +6,19 @@ public partial class TreeBoss : EnemyChase
 {
     [Header("Health")]
     [SerializeField, Min(1f)] private float health = 500f;
+    [Header("Resistance and Weakness")]
+    [SerializeField, Tooltip("Attribute IDs: attacks deal 25% damage and matching status effects are blocked.")]
+    private int[] resistances = Array.Empty<int>();
+    [SerializeField, Tooltip("Attribute IDs: matching attacks deal 250% damage.")]
+    private int[] weaknesses = Array.Empty<int>();
+    protected override int[] ResistanceAttributes => resistances;
+    protected override int[] WeaknessAttributes => weaknesses;
     protected override EnemySO EnemyData => null;
     protected override float HealthCapacity => Mathf.Max(1f, health);
     protected override int MaxEffectLevel => 3;
     [Header("Death Presentation")]
+    [SerializeField, Min(0)] private int deathMoney = 100;
+    protected override bool GrantDeathRewards => false;
     [SerializeField, Min(0f)] private float deathFadeDuration = 2f;
     [SerializeField, Min(0f)] private float deathShakeAmount = 0.15f;
     private SpriteRenderer[] visuals;
@@ -101,7 +110,9 @@ public partial class TreeBoss : EnemyChase
             elapsed += Time.deltaTime;
         }
         transform.position = position;
-        SetPresentationAlpha(1f);
+        SetPresentationAlpha(0f);
+        EnemyFeedbackPool.RewardBoss(PlayerTarget != null ? PlayerTarget.GetComponentInParent<Player>() : null,
+            position, deathMoney);
         gameObject.SetActive(false);
     }
 }

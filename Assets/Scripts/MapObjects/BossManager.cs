@@ -22,6 +22,7 @@ public class BossManager : MonoBehaviour
 
     private void ApplyDefeatedMapState()
     {
+        SetPlayerRestriction(false);
         state = EncounterState.Died;
         if (EncounterBoss != null) EncounterBoss.gameObject.SetActive(false);
         if (bossTrigger != null) bossTrigger.enabled = false;
@@ -64,6 +65,17 @@ public class BossManager : MonoBehaviour
     private ApeBoss apeBoss;
     [SerializeField] private ApeBossBanana banana;
 
+    [Header("Ape Boss Only - Player Restriction")]
+    [SerializeField, Tooltip("Scene object containing the player boundary colliders. Enabled during the Ape entrance and fight, disabled when the encounter ends. Keep it separate from BossManager and ApeBossArena.")]
+    private GameObject playerRestrictArea;
+
+    private void SetPlayerRestriction(bool active)
+    {
+        if (playerRestrictArea != null && playerRestrictArea != gameObject &&
+            !transform.IsChildOf(playerRestrictArea.transform))
+            playerRestrictArea.SetActive(active && IsApe);
+    }
+
     [Header("Ape Boss Only - Entrance and Landing")]
     [SerializeField] private GameObject circleAttackIndicatorPrefab;
     [SerializeField, Min(0.01f)] private float apeEntranceDuration = 1f;
@@ -100,6 +112,7 @@ public class BossManager : MonoBehaviour
 
     private void Start()
     {
+        SetPlayerRestriction(false);
         if (bossDefeated) { ApplyDefeatedMapState(); return; }
         outputCamera = Camera.main;
         if (outputCamera != null)
@@ -184,6 +197,7 @@ public class BossManager : MonoBehaviour
         if (encounterPlayer == null || encounterPlayer.IsDying || !encounterStateManager.IsGameplay ||
             encounterStateManager.CurrentState == GameState.Boss || !encounterStateManager.RequestState(GameState.Boss)) return;
         ownsBossState = true;
+        SetPlayerRestriction(true);
         encounterPlayer.Died += OnPlayerDied;
         encounterPlayer.TeleportedHome += OnPlayerTeleportedHome;
         // Pixel Perfect quantizes/clamps the lens size, so it cannot represent an arbitrary arena width.
@@ -388,6 +402,7 @@ public class BossManager : MonoBehaviour
         if (state != EncounterState.Active)
             return;
         bossDefeated = true;
+        SetPlayerRestriction(false);
         if (bossTrigger != null) bossTrigger.enabled = false;
         state = EncounterState.Dying;
         progressManager?.SaveBossDefeated(saveID);
@@ -429,6 +444,7 @@ public class BossManager : MonoBehaviour
     private void OnPlayerDied()
     {
         if (bossDefeated) return;
+        SetPlayerRestriction(false);
         ClearApeEntrance();
         if (banana != null) { banana.gameObject.SetActive(true); banana.SetAvailable(true); }
         if (encounterRoutine != null) StopCoroutine(encounterRoutine);
@@ -518,6 +534,7 @@ public class BossManager : MonoBehaviour
 
     private void RestoreCameraSettings()
     {
+        SetPlayerRestriction(false);
         if (encounterPlayer != null) encounterPlayer.TeleportedHome -= OnPlayerTeleportedHome;
         if (restorePixelPerfect && pixelPerfectCamera != null)
             pixelPerfectCamera.enabled = true;
@@ -531,6 +548,8 @@ public class BossManager : MonoBehaviour
             Destroy(arenaCamera.gameObject);
         arenaCamera = null;
     }
+
+    private void OnDisable() => SetPlayerRestriction(false);
 
     private void OnDestroy()
     {

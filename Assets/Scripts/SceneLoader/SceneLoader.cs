@@ -125,6 +125,7 @@ public class SceneLoader : MonoBehaviour
         if (!ValidateScenes(scenes)) return;
         GameInput.CancelCapture();
         GameInput.Consume();
+        DeadBody.ClearAll();
         CaptureRun();
         Tutorial.ClearPendingRequests();
         StartCoroutine(LoadGame(scenes, true));

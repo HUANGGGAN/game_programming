@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -119,6 +120,27 @@ public class EnemyFeedbackPool : MonoBehaviour
     public static void Died(EnemyChase enemy, int money)
     {
         if (Instance != null && Instance.isActiveAndEnabled) Instance.ShowCoins(enemy.transform.position, money);
+    }
+
+    public static void RewardBoss(Player player, Vector3 position, int money)
+    {
+        if (player != null)
+        {
+            player.addMoney(Mathf.Max(0, money));
+            if (player.Data != null) player.Data.AddKill();
+        }
+        if (money > 0 && Instance != null && Instance.isActiveAndEnabled)
+            Instance.StartCoroutine(Instance.BossCoins(position));
+    }
+
+    private IEnumerator BossCoins(Vector3 position)
+    {
+        // Run on the pool so disabling the faded boss cannot cancel the burst.
+        for (int i = 0; i < 20; i++)
+        {
+            ShowCoins(position, 1);
+            if (i < 19) yield return new WaitForSeconds(2f / 19f);
+        }
     }
 
     private void ReleaseBar(EnemyChase enemy)

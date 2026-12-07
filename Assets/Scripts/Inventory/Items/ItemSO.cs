@@ -16,7 +16,9 @@ public enum ItemTag
     Consumable = 2,
     Fire = 3,
     Frost = 4,
-    Chest = 5
+    Chest = 5,
+    Drop = 6,
+    KeyItem = 7
 }
 
 [CreateAssetMenu(fileName = "NewItem", menuName = "Item/Normal")]

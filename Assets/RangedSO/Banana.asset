@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ec186d1a765adae3aa6d3343c7dd524, type: 3}
+  m_Name: Banana
+  m_EditorClassIdentifier: Assembly-CSharp::GunSO
+  itemName: Banana
+  itemID: 0
+  rarity: 6
+  icon: {fileID: -9182177788924653191, guid: 1f7cb5b0e02cc5681abfa4efe990d5db, type: 3}
+  maxStackSize: 99
+  tag: 1
+  description: "\u795E\u79D8\u7684\u9999\u8549\uFF0C\u53EA\u6709\u4E00\u6B21\u4F7F\u7528\u6A5F\u6703\n(boss\u5C0D\u6B64\u6709\u6297\u6027)"
+  minPiece: 0
+  maxPiece: 0
+  shootInterval: 1
+  MPCost: 0
+  consumeAmmo: 1
+  hasLimitedAmmo: 1
+  firePointOffset: {x: 0.5, y: 0.1}
+  capacity: 30
+  reloadTime: 2
+  spread: 0
+  burstAngle: 10
+  burstCount: 1
+  bulletData: {fileID: 11400000, guid: 6902ad8bbb393067da47f8887a6d9274, type: 2}

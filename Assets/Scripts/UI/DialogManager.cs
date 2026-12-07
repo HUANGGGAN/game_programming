@@ -14,6 +14,7 @@ public class DialogManager : MonoBehaviour
     private TutorialSO data;
     private NPCDialog.Dialog current;
     private System.Action completed;
+    private bool recordProgress;
     private StateManager states;
     private int index, openedFrame;
     public TutorialSO Data
@@ -42,7 +43,10 @@ public class DialogManager : MonoBehaviour
         if (hintText == null) hintText = dialogPanel.transform.Find("Hint")?.GetComponent<TMP_Text>();
         if (dialogImage == null) dialogImage = dialogPanel.transform.Find("Image")?.GetComponent<Image>();
     }
-    public bool Open(NPCDialog.Dialog dialog, System.Action onCompleted = null)
+    public bool OpenRepeatable(System.Collections.Generic.List<NPCDialog.Line> lines)
+        => Open(new NPCDialog.Dialog { id = 0, lines = lines }, recordRead: false);
+
+    public bool Open(NPCDialog.Dialog dialog, System.Action onCompleted = null, bool recordRead = true)
     {
         if (current != null || dialog == null) return false;
         ResolveUI();
@@ -56,6 +60,7 @@ public class DialogManager : MonoBehaviour
         if (!states.RequestState(GameState.Dialog)) return false;
         current = dialog;
         completed = onCompleted;
+        recordProgress = recordRead;
         index = 0;
         openedFrame = Time.frameCount;
         GameInput.Consume();
@@ -91,7 +96,7 @@ public class DialogManager : MonoBehaviour
         index++;
         if (index >= current.lines.Count)
         {
-            Data.MarkDialogRead(current.id);
+            if (recordProgress) Data.MarkDialogRead(current.id);
             System.Action callback = completed;
             // Restore gameplay before invoking actions such as starting a boss encounter.
             Close();
@@ -103,6 +108,7 @@ public class DialogManager : MonoBehaviour
     {
         current = null;
         completed = null;
+        recordProgress = false;
         if (dialogPanel != null) dialogPanel.SetActive(false);
         if (states != null) states.CloseState(GameState.Dialog);
     }

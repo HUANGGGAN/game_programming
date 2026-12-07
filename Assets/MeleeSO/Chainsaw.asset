@@ -44,4 +44,4 @@ MonoBehaviour:
     duration: 3
     probability: 0.5
     level: 1
-  attackAttributes: 
+  attackAttributes: 03000000

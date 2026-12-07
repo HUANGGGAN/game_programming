@@ -1356,7 +1356,6 @@ GameObject:
   - component: {fileID: 1155200600}
   - component: {fileID: 1155200599}
   - component: {fileID: 1155200598}
-  - component: {fileID: 1155200597}
   m_Layer: 0
   m_Name: home
   m_TagString: BulletBlocker
@@ -1379,22 +1378,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2027138014}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1155200597
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1155200595}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 79895898828b4f18a90948c5d66efe36, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Region
-  regionType: 32
-  overrideRegions: 0
-  overridePriority: 10
-  overrideMask: 95
 --- !u!66 &1155200598
 CompositeCollider2D:
   m_ObjectHideFlags: 0

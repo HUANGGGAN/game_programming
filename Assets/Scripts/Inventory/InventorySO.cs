@@ -95,6 +95,43 @@ public class InventorySO : ScriptableObject
                 if (slot.count > 0) itemAcquired(slot.item);
     }
 
+    public System.Collections.Generic.List<InventorySlotData> ExtractDeathDrops()
+    {
+        EnsureDefaults();
+        var drops = new System.Collections.Generic.List<InventorySlotData>();
+        foreach (InventorySlotType type in System.Enum.GetValues(typeof(InventorySlotType)))
+            foreach (InventorySlotData slot in GetSlotsForType(type))
+            {
+                if (slot.item == null || slot.count <= 0 ||
+                    (slot.item.tag != ItemTag.Drop && slot.item.tag != ItemTag.Chest)) continue;
+                drops.Add(new InventorySlotData { item = slot.item, count = slot.count,
+                    ammoCount = slot.ammoCount, attackModeIndex = slot.attackModeIndex });
+                slot.item = null;
+                slot.count = slot.ammoCount = 0;
+                slot.attackModeIndex = -1;
+            }
+        return drops;
+    }
+
+    // Mutates the body's payload only by the amount actually returned to inventory.
+    public int RecoverDeathDrop(InventorySlotData source)
+    {
+        if (source == null || source.item == null || source.count <= 0) return 0;
+        EnsureDefaults();
+        ItemSO item = source.item;
+        int originalCount = source.count;
+        for (int pass = 0; pass < 2 && source.count > 0; pass++)
+            foreach (InventorySlotData destination in slots)
+            {
+                if (source.count <= 0) break;
+                if (pass == 0 ? destination.item != item : destination.item != null) continue;
+                InventorySlotData.TryStackInto(source, destination);
+            }
+        int recovered = originalCount - source.count;
+        if (recovered > 0) itemAcquired?.Invoke(item);
+        return recovered;
+    }
+
     public const int universalSlotCount = 12;
     public const int weaponSlotCount = 3;
     public const int armorSlotCount = 4;

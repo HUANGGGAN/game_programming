@@ -40,6 +40,7 @@ public class EnergyShieldGlow : MonoBehaviour
     }
     public void Flash(bool fire)
     {
+        if (!fire && Owner != null) Owner.NotifyBlockedShieldAttack();
         flashColor = fire ? fireHitColor : blockedColor;
         flashRemaining = flashDuration;
     }

@@ -12,6 +12,25 @@ public partial class ApeBoss
     [SerializeField] private bool enableIceShield = true;
     [SerializeField] private bool enableNormalThrow = true;
 
+    [Header("Second Stage - Below Half Health")]
+    [SerializeField, Min(0f), Tooltip("Camera shake amount when entering stage two or three. Shield breaks do not trigger this shake.")]
+    private float stageTransitionShakeAmount = 0.1f;
+    [SerializeField, Tooltip("Spin-finisher bullet used below half health. Falls back to the normal spin bullet when unassigned.")]
+    private EnemyBulletSO secondStageSpinBullet;
+    [SerializeField, Range(0f, 180f), Tooltip("Maximum random deviation in degrees on either side of the aim direction for each of the three normal-throw bullets.")]
+    private float secondStageThrowSpreadAngle = 15f;
+    public bool IsSecondStage => CurrentHealth < MaxHealth * 0.5f;
+    private float StageSpeedMultiplier => IsSecondStage ? 1.2f : 1f;
+    private float CurrentBaseSpeed => moveSpeed * StageSpeedMultiplier;
+    private float CurrentSpinSpeed => spin.speed * StageSpeedMultiplier;
+    private float CurrentHopChance => Mathf.Clamp01(evasiveHopChance * StageSpeedMultiplier);
+
+    [Header("Third Stage - Below Quarter Health")]
+    [SerializeField, Tooltip("Eight-direction burst after an attack jump. Uses Normal Throw Bullet when unassigned.")]
+    private EnemyBulletSO thirdStageJumpBurstBullet;
+    [SerializeField, Min(0f)] private float thirdStageJumpBurstDelay = 0.2f;
+    public bool IsThirdStage => CurrentHealth < MaxHealth * 0.25f;
+
     [Serializable]
     public class JumpSettings
     {
@@ -30,8 +49,9 @@ public partial class ApeBoss
         [Min(0f)] public float landingPoseDuration = 0.2f;
         public GameObject circleIndicatorPrefab;
         public ApeIcePuddle puddlePrefab;
-        public Sprite puddlePhase1, puddlePhase2;
-        [Min(0.01f)] public float puddlePhase1Duration = 20f, puddlePhase2Duration = 20f;
+        public Sprite puddlePhase1, puddlePhase2, puddlePhase3, puddlePhase4;
+        [Min(0.01f)] public float puddlePhase1Duration = 10f, puddlePhase2Duration = 10f;
+        [Min(0.01f)] public float puddlePhase3Duration = 10f, puddlePhase4Duration = 10f;
     }
     [Serializable]
     public class SpinSettings
@@ -57,6 +77,15 @@ public partial class ApeBoss
     [Header("Skills - Ice Shield")]
     [SerializeField] private EnergyShieldGlow iceShield;
     [SerializeField, Min(0.1f)] private float shieldCooldown = 18f;
+    [SerializeField, Min(0.1f)] private float shieldDuration = 20f;
+    [SerializeField, Min(0f)] private float shieldBreakStunDuration = 1f;
+    [SerializeField, Tooltip("Image or sprite scene object shown during the shield-break stun. Keep it outside the Ice Shield object, as that object hides after breaking.")]
+    private GameObject shieldBreakEffectVisual;
+    private bool shieldBreakStunned;
+    private float shieldBreakStunEndsAt;
+    [SerializeField, TextArea] private string shieldTutorialText = "冰盾能阻擋非火屬性攻擊。\n請使用火屬性武器擊破冰盾！";
+    private float shieldExpiresAt = float.PositiveInfinity;
+    private bool shieldTutorialRequested;
     [SerializeField, Min(1f)] private float shieldHP = 100f;
     [SerializeField] private Color shieldBarColor = Color.cyan;
     [SerializeField, Min(0.01f)] private float shieldActivationTime = 0.6f;
@@ -68,6 +97,8 @@ public partial class ApeBoss
     [SerializeField, Min(0.1f)] private float normalThrowRange = 12f;
     [SerializeField] private LayerMask throwObstacles;
     [Header("Positioning - Arena")]
+    [SerializeField, Tooltip("Playable arena outline. Auto-finds a PolygonCollider2D named ApeBossArena when unassigned. Uses the circle only if no polygon is available.")]
+    private PolygonCollider2D arenaBoundary;
     [SerializeField, Tooltip("Use BossManager's arena X center and banana Y position. Disable to use Arena Center manually.")]
     private bool useEncounterArenaCenter = true;
     [SerializeField] private Vector2 arenaCenter = new Vector2(110f, 0f);
@@ -83,8 +114,14 @@ public partial class ApeBoss
     [SerializeField, Min(0.01f)] private float hopDuration = 0.6f;
     [SerializeField, Min(0f)] private float hopHeight = 1.5f;
     [SerializeField, Range(0f, 1f)] private float evasiveHopChance = 0.35f;
-    [Header("Effect Immunity")]
-    [SerializeField] private int[] effectResistances = { 2, 5 };
+    [Header("Resistance and Weakness")]
+    [UnityEngine.Serialization.FormerlySerializedAs("effectResistances")]
+    [SerializeField, Tooltip("Attribute IDs: attacks deal 25% damage and matching status effects are blocked.")]
+    private int[] resistances = { 2, 5 };
+    [SerializeField, Tooltip("Attribute IDs: matching attacks deal 250% damage.")]
+    private int[] weaknesses = Array.Empty<int>();
+    protected override int[] ResistanceAttributes => resistances;
+    protected override int[] WeaknessAttributes => weaknesses;
 
     public bool HasIceShield => shieldHealth > 0f;
     public float ShieldHealth => shieldHealth;
@@ -112,10 +149,85 @@ public partial class ApeBoss
     public void ConfigureEncounterArena(Vector2 center)
     {
         if (useEncounterArenaCenter) arenaCenter = center;
+        ResolveArenaBoundary();
+    }
+
+    private void ResolveArenaBoundary()
+    {
+        if (arenaBoundary == null)
+            foreach (PolygonCollider2D area in FindObjectsByType<PolygonCollider2D>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (area.name == "ApeBossArena") { arenaBoundary = area; break; }
+        // This collider marks playable space, rather than filling it with a solid obstacle.
+        if (arenaBoundary != null) arenaBoundary.isTrigger = true;
+    }
+
+    private Vector2 ArenaReference => arenaBoundary != null ? (Vector2)arenaBoundary.bounds.center : arenaCenter;
+
+    private bool IsInsideArena(Vector2 point)
+    {
+        float clearance = Mathf.Max(0.05f, Agent.radius);
+        if (arenaBoundary == null)
+            return Vector2.Distance(point, arenaCenter) <= Mathf.Max(0.1f, arenaRadius - clearance);
+        if (!arenaBoundary.OverlapPoint(point)) return false;
+        for (int path = 0; path < arenaBoundary.pathCount; path++)
+        {
+            Vector2[] vertices = arenaBoundary.GetPath(path);
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector2 a = arenaBoundary.transform.TransformPoint(vertices[i] + arenaBoundary.offset);
+                Vector2 b = arenaBoundary.transform.TransformPoint(vertices[(i + 1) % vertices.Length] + arenaBoundary.offset);
+                Vector2 edge = b - a;
+                float t = edge.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(point - a, edge) / edge.sqrMagnitude) : 0f;
+                if ((point - (a + edge * t)).sqrMagnitude < clearance * clearance) return false;
+            }
+        }
+        return true;
+    }
+
+    private bool TryBoundPoint(Vector2 desired, out Vector2 bounded)
+    {
+        if (arenaBoundary == null)
+        {
+            bounded = arenaCenter + Vector2.ClampMagnitude(desired - arenaCenter, Mathf.Max(0.1f, arenaRadius - Agent.radius));
+            return true;
+        }
+        bounded = desired;
+        if (IsInsideArena(desired)) return true;
+        Vector2 nearest = arenaBoundary.ClosestPoint(desired);
+        float best = float.PositiveInfinity;
+        // Search around the nearest boundary, validating the whole agent's clearance.
+        // Testing all directions also handles concave outlines without assuming the center is inside.
+        for (int ring = 1; ring <= 4; ring++)
+            for (int i = 0; i < 24; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 24f;
+                Vector2 candidate = nearest + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * ((Agent.radius + 0.05f) * ring);
+                float distance = (candidate - desired).sqrMagnitude;
+                if (distance < best && IsInsideArena(candidate)) { bounded = candidate; best = distance; }
+            }
+        return !float.IsPositiveInfinity(best);
+    }
+
+    private bool IsPathInsideArena()
+    {
+        Vector3[] corners = positionPath.corners;
+        for (int i = 0; i < corners.Length; i++)
+        {
+            if (!IsInsideArena(corners[i])) return false;
+            Vector2 start = i == 0 ? (Vector2)transform.position : (Vector2)corners[i - 1];
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(start, corners[i]) / 0.25f));
+            for (int step = 1; step < steps; step++)
+                if (!IsInsideArena(Vector2.Lerp(start, corners[i], (float)step / steps))) return false;
+        }
+        return true;
     }
 
     private void InitializeCombat()
     {
+        enteredStage = 1;
+        shieldBreakStunned = false;
+        SetShieldBreakVisual(false);
+        ResolveArenaBoundary();
         // NavMeshPath allocates a native Unity object; never create it in a field initializer.
         if (positionPath == null) positionPath = new NavMeshPath();
         restImage = EnemySprite != null ? EnemySprite.sprite : null;
@@ -124,6 +236,8 @@ public partial class ApeBoss
         jumpReady = spinReady = shieldReady = throwReady = ready;
         hasLastSkill = false;
         shieldHealth = 0f;
+        shieldExpiresAt = float.PositiveInfinity;
+        shieldTutorialRequested = false;
         if (iceShield == null) iceShield = GetComponentInChildren<EnergyShieldGlow>(true);
         if (iceShield != null) { iceShield.Initialize(this); iceShield.Hide(); }
         if (spinCollider == null || spinCollider.transform == transform)
@@ -156,6 +270,7 @@ public partial class ApeBoss
                 {
                     StopMoving();
                     shieldHealth = ShieldMaxHealth;
+                    shieldExpiresAt = Time.time + Mathf.Max(0.1f, shieldDuration);
                     shieldReady = float.PositiveInfinity;
                     iceShield.Activate();
                     yield return Wait(shieldActivationTime);
@@ -207,14 +322,15 @@ public partial class ApeBoss
     }
     private bool TryPoint(Vector2 desired, out Vector3 point, bool requirePath = false)
     {
-        Vector2 bounded = arenaCenter + Vector2.ClampMagnitude(desired - arenaCenter, Mathf.Max(0.1f, arenaRadius - Agent.radius));
+        point = transform.position;
+        if (!TryBoundPoint(desired, out Vector2 bounded)) return false;
         var filter = new NavMeshQueryFilter { agentTypeID = Agent.agentTypeID, areaMask = Agent.areaMask };
         if (NavMesh.SamplePosition(bounded, out NavMeshHit hit, 1.5f, filter) &&
-            Vector2.Distance(hit.position, arenaCenter) <= Mathf.Max(0.1f, arenaRadius - Agent.radius))
+            IsInsideArena(hit.position))
         {
             point = hit.position;
             return !requirePath || (Agent.enabled && Agent.isOnNavMesh &&
-                Agent.CalculatePath(point, positionPath) && positionPath.status == NavMeshPathStatus.PathComplete);
+                Agent.CalculatePath(point, positionPath) && positionPath.status == NavMeshPathStatus.PathComplete && IsPathInsideArena());
         }
         point = transform.position;
         return false;
@@ -240,7 +356,7 @@ public partial class ApeBoss
             distance <= preferred + rangeTolerance;
         // A generous near tolerance lets melee players stay engaged rather than causing endless retreat.
         Vector2 direction = Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(-65f, 65f)) * away;
-        if (comfortable && UnityEngine.Random.value < evasiveHopChance) direction = -away;
+        if (comfortable && UnityEngine.Random.value < CurrentHopChance) direction = -away;
         float ringDistance = comfortable ? Mathf.Max(1f, distance) : Mathf.Max(1f, preferred);
         Vector3 point = transform.position;
         bool found = false;
@@ -262,7 +378,7 @@ public partial class ApeBoss
             }
             else
             {
-                MoveTo(point, moveSpeed);
+                MoveTo(point, CurrentBaseSpeed);
                 float age = 0f;
                 while (age < Mathf.Max(0.1f, repositionDuration) && Vector2.Distance(transform.position, point) > 0.4f)
                 {
@@ -392,26 +508,31 @@ public partial class ApeBoss
         if (jump.puddlePrefab != null)
         {
             var puddle = Instantiate(jump.puddlePrefab, landing, Quaternion.identity);
-            puddle.Configure(jump.puddlePhase1, jump.puddlePhase2, jump.puddlePhase1Duration, jump.puddlePhase2Duration);
+            puddle.Configure(jump.puddlePhase1, jump.puddlePhase2, jump.puddlePhase1Duration, jump.puddlePhase2Duration,
+                jump.puddlePhase3, jump.puddlePhase4, jump.puddlePhase3Duration, jump.puddlePhase4Duration);
             puddles.RemoveAll(entry => entry == null);
             puddles.Add(puddle);
         }
         yield return Wait(jump.landingPoseDuration);
         RestoreNormalVisual();
+        if (IsThirdStage && combatEnabled && !IsDead)
+            BulletPool.Instance?.ScheduleDeathBurst(thirdStageJumpBurstBullet != null ? thirdStageJumpBurstBullet : normalThrowBullet,
+                landing, this, Mathf.Max(0f, thirdStageJumpBurstDelay), SpawnStatMultiplier);
     }
     private bool TrySpinDestination(out Vector3 destination)
     {
-        Vector2 outward = (Vector2)transform.position - arenaCenter;
+        Vector2 center = ArenaReference;
+        Vector2 outward = (Vector2)transform.position - center;
         Vector2 across = outward.sqrMagnitude > 0.01f ? -outward.normalized : UnityEngine.Random.insideUnitCircle.normalized;
         if (across.sqrMagnitude < 0.01f) across = Vector2.right;
-        float radius = Mathf.Max(0.1f, arenaRadius - Agent.radius);
+        float radius = arenaBoundary != null ? ((Vector2)arenaBoundary.bounds.extents).magnitude : Mathf.Max(0.1f, arenaRadius - Agent.radius);
         float jitter = UnityEngine.Random.Range(-15f, 15f);
         for (int attempt = 0; attempt < 7; attempt++)
         {
             float offset = attempt == 0 ? 0f : ((attempt + 1) / 2) * 15f * (attempt % 2 == 0 ? -1f : 1f);
             Vector2 direction = Quaternion.Euler(0f, 0f, jitter + offset) * across;
-            if (TryPoint(arenaCenter + direction * radius, out Vector3 candidate, true) &&
-                Vector2.Distance(transform.position, candidate) >= radius * 0.6f && MoveTo(candidate, spin.speed))
+            if (TryPoint(center + direction * radius, out Vector3 candidate, true) &&
+                Vector2.Distance(transform.position, candidate) >= radius * 0.6f && MoveTo(candidate, CurrentSpinSpeed))
             {
                 destination = candidate;
                 return true;
@@ -453,7 +574,7 @@ public partial class ApeBoss
                     stuckAge = 0f;
                 }
             }
-            if (Agent.enabled && Agent.isOnNavMesh) Agent.speed = spin.speed;
+            if (Agent.enabled && Agent.isOnNavMesh) Agent.speed = CurrentSpinSpeed;
             yield return null;
             age += Time.deltaTime;
         }
@@ -462,7 +583,7 @@ public partial class ApeBoss
         StopMoving();
         SetImage(spin.throwImage);
         yield return Wait(0.25f);
-        Fire(spin.bullet);
+        Fire(IsSecondStage && secondStageSpinBullet != null ? secondStageSpinBullet : spin.bullet);
     }
     private IEnumerator NormalThrow()
     {
@@ -478,25 +599,33 @@ public partial class ApeBoss
         }
         throwIndicator.SetProgress(1f);
         SetImage(spin.throwImage);
-        Fire(normalThrowBullet);
+        Fire(normalThrowBullet, IsSecondStage ? 3 : 1, IsSecondStage ? secondStageThrowSpreadAngle : 0f);
         throwIndicator.Hide();
         throwReady = Time.time + Mathf.Max(0.1f, throwCooldown);
         yield return Wait(0.25f);
         SetImage(restImage);
     }
-    private void Fire(EnemyBulletSO bullet)
+    private void Fire(EnemyBulletSO bullet, int count = 1, float spreadAngle = 0f)
     {
         if (PlayerTarget == null || bullet == null || BulletPool.Instance == null) return;
         // Reuse the existing obstacle-clearance test, including projectile width and initial overlap.
         var check = new EnemyRangedAttackModule(this, Agent, null, normalThrowRange, 0f, 0f, FaceDirection, bullet, throwObstacles);
         if (!check.HasLineOfSight(PlayerTarget)) return;
-        EnemyBullet projectile = BulletPool.Instance.GetEnemyBullet(bullet);
-        if (projectile != null)
-            projectile.Launch(transform.position, (Vector2)PlayerTarget.position - (Vector2)transform.position,
-                this, PlayerTarget.position, SpawnStatMultiplier);
+        Vector2 origin = transform.position;
+        Vector2 aim = (Vector2)PlayerTarget.position - origin;
+        for (int i = 0; i < count; i++)
+        {
+            float angle = spreadAngle > 0f ? UnityEngine.Random.Range(-spreadAngle, spreadAngle) : 0f;
+            Vector2 direction = Quaternion.Euler(0f, 0f, angle) * aim;
+            EnemyBullet projectile = BulletPool.Instance.GetEnemyBullet(bullet);
+            if (projectile != null)
+                projectile.Launch(origin, direction, this, origin + direction, SpawnStatMultiplier);
+        }
     }
     private void StopCombat()
     {
+        shieldBreakStunned = false;
+        SetShieldBreakVisual(false);
         combatEnabled = false;
         spinActive = false;
         if (fightRoutine != null) StopCoroutine(fightRoutine);

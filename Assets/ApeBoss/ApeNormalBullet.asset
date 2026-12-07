@@ -21,7 +21,7 @@ MonoBehaviour:
   spinningSpeed: 0
   colliderSize: {x: 2, y: 2}
   damage: 10
-  speed: 8
+  speed: 7
   lifetime: 3
   isPiercing: 0
   bulletMode: 0

@@ -19,7 +19,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   spinningSpeed: 0
   colliderSize: {x: 0.2, y: 0.2}
-  damage: 999
+  damage: 333
   speed: 10
   lifetime: 5
   isPiercing: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
   explosionRadius: 2
   knockbackForce: 0
   explosiveDamage: 20
-  critRate: 0
+  critRate: 1
   critMul: 3
   effects: []
   attackAttributes: 0a000000

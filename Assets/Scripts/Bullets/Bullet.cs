@@ -21,6 +21,7 @@ public class Bullet2D : MonoBehaviour
     private Vector2? explosionTarget;
     private bool componentsInitialized;
     private float prefabAngle;
+    private Vector3 prefabScale;
     private readonly List<RaycastHit2D> castHits = new List<RaycastHit2D>();
     private readonly HashSet<EnemyChase> hitEnemies = new HashSet<EnemyChase>();
     private readonly HashSet<Collider2D> ricochetContacts = new HashSet<Collider2D>();
@@ -61,6 +62,7 @@ public class Bullet2D : MonoBehaviour
         bulletCollider = GetComponent<Collider2D>();
         mainCamera = Camera.main;
         prefabAngle = transform.eulerAngles.z;
+        prefabScale = transform.localScale;
         componentsInitialized = true;
     }
 
@@ -69,6 +71,7 @@ public class Bullet2D : MonoBehaviour
         Attacker = null;
         EnsureComponents();
         bulletData = data;
+        SetSizeMultiplier(1f);
         IsCritical = false;
         currentDamage = bulletData != null ? bulletData.damage : 0f;
         effectProbabilityMultiplier = 1f;
@@ -103,6 +106,13 @@ public class Bullet2D : MonoBehaviour
         {
             boxCollider.size = bulletData.colliderSize;
         }
+    }
+
+    public void SetSizeMultiplier(float multiplier)
+    {
+        EnsureComponents();
+        // Scaling the root changes both the image and physics shape; reset on every pool checkout.
+        transform.localScale = prefabScale * Mathf.Max(0.01f, multiplier);
     }
 
     public void Launch(Vector2 direction)

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30e5f9bff1f890d9d97eed21a05274bf, type: 3}
+  m_Name: ApeBow
+  m_EditorClassIdentifier: Assembly-CSharp::WandSO
+  itemName: "\u51B0\u5F13"
+  itemID: 0
+  rarity: 5
+  icon: {fileID: 6408303852160198389, guid: 9d0365aed7164c737beed1f0a8e8999d, type: 3}
+  weaponHolderIcon: {fileID: -8124419438563526555, guid: 9f3b554e4be7ad2d3b48378c06d6ca89, type: 3}
+  maxStackSize: 1
+  tag: 4
+  description: "\u5E36\u6709\u5438\u5F15\u529B\n\u5E36\u6709\u5BD2\u51B7\u6548\u679CIV"
+  minPiece: 0
+  maxPiece: 0
+  specialAttackID: 0
+  shootInterval: 0.3
+  MPCost: 4
+  consumeAmmo: 0
+  hasLimitedAmmo: 0
+  firePointOffset: {x: 0.5, y: 0.1}
+  bulletData: {fileID: 11400000, guid: a6c9002a96856526baf13ee022697ac9, type: 2}
+  attackMode: 3
+  meteoriteScatterRadius: 4
+  maxChargeTime: 1.3
+  attackMul: 10
+  speedMul: 2
+  sizeMul: 4
+  attractionForceMul: 6
+  attractionShockwavePrefab: {fileID: 1795948874890691870, guid: de73dd05059965977871392f9a0cff71, type: 3}
+  attractionRadius: 5
+  attractionDuration: 0.4
+  attractionForce: 4
+  ghostPrefab: {fileID: 0}
+  executionHPPerMP: 50

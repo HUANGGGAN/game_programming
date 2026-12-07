@@ -6,6 +6,13 @@ public class Vine : EnemyChase
 {
     [SerializeField] private SpriteRenderer vineImage;
     [SerializeField, Min(1f)] private float vineHealth = 36f;
+    [Header("Resistance and Weakness")]
+    [SerializeField, Tooltip("Attribute IDs: attacks deal 25% damage and matching status effects are blocked.")]
+    private int[] resistances = System.Array.Empty<int>();
+    [SerializeField, Tooltip("Attribute IDs: matching attacks deal 250% damage.")]
+    private int[] weaknesses = System.Array.Empty<int>();
+    protected override int[] ResistanceAttributes => resistances;
+    protected override int[] WeaknessAttributes => weaknesses;
     private BoxCollider2D hitbox;
     private Player trappedPlayer;
     private float elapsed;

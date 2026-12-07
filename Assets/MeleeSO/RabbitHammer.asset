@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9defc2eb230c20ce96051b757e77152, type: 3}
+  m_Name: RabbitHammer
+  m_EditorClassIdentifier: Assembly-CSharp::MeleeSO
+  itemName: "\u5154\u5B50\u7684\u9318\u5B50"
+  itemID: 0
+  rarity: 4
+  icon: {fileID: -8120137645124844203, guid: 81570547720791da5ab6815d666b9d97, type: 3}
+  maxStackSize: 1
+  tag: 4
+  description: 
+  minPiece: 0
+  maxPiece: 0
+  specialAttackID: 1
+  shootInterval: 0.7
+  MPCost: 3
+  consumeAmmo: 0
+  hasLimitedAmmo: 0
+  firePointOffset: {x: 0.5, y: 0.1}
+  attackAnimation: 0
+  attackType: 0
+  attackRadius: 1
+  attackCount: 1
+  attackRange: 2.6
+  attackAngle: 120
+  attackDamage: 28
+  attackDuration: 0.1
+  knockbackForce: 6
+  critRate: 0.2
+  critMul: 3
+  drawAttackRange: 1
+  ParticleID: 0
+  effects:
+  - effectID: 5
+    duration: 5
+    probability: 1
+    level: 4
+  - effectID: 2
+    duration: 5
+    probability: 1
+    level: 1
+  attackAttributes: 05000000

@@ -25,24 +25,37 @@ public class SingleShockwave2D : MonoBehaviour
     private MaterialPropertyBlock propBlock;
     private float elapsed;
     private bool isPlaying;
+    private bool reverse;
+    private float playbackDuration;
 
     private void Awake()
     {
+        EnsureInitialized();
+        if (isPlaying) return;
+        SetAlphaOnly(0f);
+        gameObject.SetActive(false);
+    }
+
+    private void EnsureInitialized()
+    {
+        if (propBlock != null) return;
         if (spriteRenderer == null)
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
         propBlock = new MaterialPropertyBlock();
-        SetAlphaOnly(0f);
-        gameObject.SetActive(false);
     }
 
     /// <summary>
     /// Call this whenever you want the single shockwave to play at a world position.
     /// </summary>
-    public void Trigger(Vector3 worldPosition, float worldDiameter, Color? customColor = null)
+    public void Trigger(Vector3 worldPosition, float worldDiameter, Color? customColor = null,
+        bool reverse = false, float? durationOverride = null)
     {
+        EnsureInitialized();
+        this.reverse = reverse;
+        playbackDuration = Mathf.Max(0.0001f, durationOverride ?? duration);
         transform.position = worldPosition;
         transform.localScale = new Vector3(worldDiameter, worldDiameter, 1f);
 
@@ -55,7 +68,7 @@ public class SingleShockwave2D : MonoBehaviour
         elapsed = 0f;
         isPlaying = true;
         gameObject.SetActive(true);
-        ApplyValues(startRadius, startAlpha);
+        ApplyValues(reverse ? endRadius : startRadius, startAlpha);
     }
 
     private void Update()
@@ -63,10 +76,10 @@ public class SingleShockwave2D : MonoBehaviour
         if (!isPlaying) return;
 
         elapsed += Time.deltaTime;
-        float t = Mathf.Clamp01(elapsed / Mathf.Max(0.0001f, duration));
+        float t = Mathf.Clamp01(elapsed / playbackDuration);
 
         float curvedT = radiusCurve.Evaluate(t);
-        float currentRadius = Mathf.Lerp(startRadius, endRadius, curvedT);
+        float currentRadius = reverse ? Mathf.Lerp(endRadius, startRadius, curvedT) : Mathf.Lerp(startRadius, endRadius, curvedT);
         float currentAlpha = Mathf.Lerp(startAlpha, endAlpha, t);
 
         ApplyValues(currentRadius, currentAlpha);
@@ -74,7 +87,7 @@ public class SingleShockwave2D : MonoBehaviour
         if (t >= 1f)
         {
             isPlaying = false;
-            ApplyValues(endRadius, 0f);
+            ApplyValues(reverse ? startRadius : endRadius, 0f);
             gameObject.SetActive(false);
         }
     }

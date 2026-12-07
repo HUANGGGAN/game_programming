@@ -41,6 +41,9 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: ca375aa7e28c8337ca8c036068d7b71b, type: 2}
     probability: 0.02
     count: 1
+  - item: {fileID: 11400000, guid: 4aa28e4fb858d6a02a12420eb85c4aa1, type: 2}
+    probability: 0.01
+    count: 1
   categoryDrops:
   - categoryID: 1
     probability: 0.03

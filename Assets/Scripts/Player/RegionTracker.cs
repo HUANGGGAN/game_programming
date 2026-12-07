@@ -9,7 +9,7 @@ public class RegionTracker : MonoBehaviour
     private Player player;
     [SerializeField] private RegionEnemySpawner regionEnemySpawner;
     [Header("Tutorial Text")]
-    [SerializeField, TextArea] private string deathPenaltyTutorialText = "死亡時會掉落全部金幣，以及掉落物與寶箱物品。\n回到死亡地點可以從遺體取回，不會扣除金幣。\n返回主選單後，遺體與尚未取回的物品會消失。\n你可以在暫停選單關閉死亡懲罰。";
+    [SerializeField, TextArea] private string deathPenaltyTutorialText = "死亡時會掉落所有金幣，武器碎片與寶箱。\n回到死亡地點可以取回。\n返回主選單後，屍體會消失。\n你可以在暫停選單關閉死亡懲罰。";
     private float nextEffectRefresh;
     private const float EffectRefreshInterval = 1f;
     public RegionType CurrentRegions { get; private set; }

@@ -53,7 +53,7 @@ public class WeaponHolder : MonoBehaviour
         EnsureInitialized();
         equippedWeapon = weapon;
         meleeSpinAngle = 0f;
-        if (weaponRenderer != null) weaponRenderer.sprite = weapon != null ? weapon.icon : null;
+        if (weaponRenderer != null) weaponRenderer.sprite = weapon != null ? weapon.WeaponHolderIcon : null;
         RefreshPose();
     }
     public void SetPlayerFacing(SpriteRenderer playerRenderer, bool showingFront, int horizontalFacing = 0,

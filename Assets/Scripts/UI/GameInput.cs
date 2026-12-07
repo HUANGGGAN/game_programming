@@ -6,14 +6,15 @@ using UnityEngine.InputSystem;
 public enum GameBinding
 {
     Up, Left, Down, Right, Inventory, Leave, Weapon1, Weapon2, Weapon3,
-    Consumable1, Consumable2, Consumable3, Reload, ChangeAttackMode, Teleport, OpenMap, AddCoin, GodMode, Run, Interact
+    Consumable1, Consumable2, Consumable3, Reload, ChangeAttackMode, Teleport, OpenMap, AddCoin, GodMode, Run, Interact,
+    TeleportTreeBoss, TeleportApeBoss, Compendium
 }
 
 public static class GameInput
 {
     private static readonly Key[] defaults = { Key.W, Key.A, Key.S, Key.D, Key.E, Key.Escape,
         Key.Digit1, Key.Digit2, Key.Digit3, Key.Z, Key.X, Key.C, Key.R, Key.T, Key.P, Key.M,
-        Key.Equals, Key.Semicolon, Key.LeftShift, Key.F };
+        Key.Equals, Key.Semicolon, Key.LeftShift, Key.F, Key.Digit8, Key.Digit9, Key.O };
     private static Key[] keys = (Key[])defaults.Clone();
     private static int consumedFrame = -1;
     public static KeyboardBindingButton Capturing { get; private set; }

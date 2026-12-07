@@ -14,6 +14,7 @@ public class PlayerShooter2D : MonoBehaviour
     [SerializeField] private GameObject reloadStatusText;
     [SerializeField] private ChargingBar chargingBar;
     [SerializeField] private Animator animator;
+    [SerializeField] private SpecialAttackManager specialAttackManager;
     [SerializeField] private TMP_Text[] weaponAmmoTexts = new TMP_Text[3];
     [SerializeField] private Transform weaponFrameSlotGrid;
     private Image[] weaponFrames = Array.Empty<Image>();
@@ -39,6 +40,10 @@ public class PlayerShooter2D : MonoBehaviour
     private float reloadDuration;
     private bool isChargingAttack;
     private float chargeStartTime;
+    private SpriteRenderer chargePreview;
+    private BulletSO chargePreviewData;
+    private Vector3 chargePreviewBaseScale;
+    private float chargePreviewBaseAngle;
 
     private void Awake()
     {
@@ -58,6 +63,8 @@ public class PlayerShooter2D : MonoBehaviour
         attackHandlers.Insert(0, new WandProjectileAttack());
         attackHandlers.Insert(0, new MeteoriteAttack());
         attackHandlers.Insert(0, new TornadoAttack());
+        attackHandlers.Insert(0, new AttractionWandAttack());
+        attackHandlers.Insert(0, new ExecutionWandAttack());
         weaponHolder = GetComponent<WeaponHolder>();
         if (weaponHolder == null)
             weaponHolder = GetComponentInParent<WeaponHolder>();
@@ -76,6 +83,13 @@ public class PlayerShooter2D : MonoBehaviour
 
     private void Update()
     {
+        if (equippedWeapon is MeleeSO { attackType: 3 })
+        {
+            if (specialAttackManager == null) specialAttackManager = FindFirstObjectByType<SpecialAttackManager>();
+            var action = specialAttackManager != null ? specialAttackManager.GetAction(2) as ScytheSpecialAttackSO : null;
+            chargingBar?.SetVisible(true);
+            chargingBar?.SetCharge((float)WeaponKillCounter.Count(player, equippedWeapon) / (action != null ? action.kill_count_needed + 1 : 8));
+        }
         if (regionTracker != null)
         {
             regionTracker.RefreshRegions();
@@ -117,7 +131,16 @@ public class PlayerShooter2D : MonoBehaviour
             }
         }
 
-        if (equippedWeapon is IChargedProjectileWeapon chargedWeapon)
+        if (IsSpecialInputHeld)
+        {
+            isChargingAttack = false;
+            chargeStartTime = 0f;
+            if (UsesChargedInput) chargingBar?.ResetCharge();
+            if (shootingEnabled && Time.time >= nextShotTime) Shoot(special: true);
+            return;
+        }
+
+        if (UsesChargedInput && equippedWeapon is IChargedProjectileWeapon chargedWeapon)
         {
             UpdateChargedAttackInput(chargedWeapon);
             return;
@@ -130,12 +153,18 @@ public class PlayerShooter2D : MonoBehaviour
         }
     }
 
+    private bool IsSpecialInputHeld => equippedWeapon != null && equippedWeapon.specialAttackID > 0 &&
+        Mouse.current != null && Mouse.current.rightButton.isPressed;
+    private bool UsesChargedInput => equippedWeapon is IChargedProjectileWeapon &&
+        (equippedWeapon is not WandSO wand || wand.attackMode == 3);
+
     private void LateUpdate()
     {
+        UpdateChargePreview();
         if (waterBlocksAttacks)
             meleeAttack.HideRange();
         UpdateWeaponFrames();
-        bool firingLazer = !waterBlocksAttacks && equippedWeapon is LazerSO && shootingEnabled && !isReloading && Time.timeScale > 0f &&
+        bool firingLazer = !IsSpecialInputHeld && !waterBlocksAttacks && equippedWeapon is LazerSO && shootingEnabled && !isReloading && Time.timeScale > 0f &&
             Mouse.current != null && Mouse.current.leftButton.isPressed;
         if (!firingLazer)
             lazerAttack.Hide();
@@ -179,6 +208,7 @@ public class PlayerShooter2D : MonoBehaviour
 
     private void OnDisable()
     {
+        if (chargePreview != null) chargePreview.gameObject.SetActive(false);
         CancelReload();
         nextShotTime = 0f;
         ClearWeaponFrames();
@@ -189,6 +219,7 @@ public class PlayerShooter2D : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (chargePreview != null) Destroy(chargePreview.gameObject);
         meleeAttack.DisposeRange();
         lazerAttack.Dispose();
     }
@@ -254,7 +285,7 @@ public class PlayerShooter2D : MonoBehaviour
             return false;
         }
 
-        if (equippedWeapon is not WandSO { attackMode: 1 or 2 } &&
+        if (equippedWeapon is not WandSO { attackMode: 1 or 2 or 4 } &&
             equippedWeapon is IProjectileWeapon projectileWeapon && projectileWeapon.ProjectileData is RandomBulletSO random &&
             !random.HasValidBullets)
         {
@@ -271,7 +302,7 @@ public class PlayerShooter2D : MonoBehaviour
         this.inventoryUIController = inventoryUIController;
         this.equippedWeapon = equippedWeapon;
         meleeAttack.SetEquippedWeapon(equippedWeapon as MeleeSO);
-        chargingBar?.SetVisible(equippedWeapon is IChargedProjectileWeapon);
+        chargingBar?.SetVisible(UsesChargedInput || equippedWeapon is MeleeSO { attackType: 3 });
         weaponHolder?.SetEquippedWeapon(equippedWeapon);
         SetShootInterval(equippedWeapon.shootInterval);
         nextShotTime = Time.time + shootInterval;
@@ -397,6 +428,52 @@ public class PlayerShooter2D : MonoBehaviour
         shootingEnabled = enabled;
     }
 
+    private void UpdateChargePreview()
+    {
+        if (!isChargingAttack || equippedWeapon is not WandSO { attackMode: 3 } wand ||
+            !shootingEnabled || waterBlocksAttacks || isReloading || Time.timeScale <= 0f || wand.bulletData == null)
+        {
+            if (chargePreview != null) chargePreview.gameObject.SetActive(false);
+            chargePreviewData = null;
+            return;
+        }
+        if (chargePreviewData != wand.bulletData)
+        {
+            if (BulletPool.Instance == null) return;
+            Bullet2D source = BulletPool.Instance.GetBullet(wand.bulletData);
+            if (source == null) return;
+            SpriteRenderer sourceImage = null;
+            foreach (SpriteRenderer image in source.GetComponentsInChildren<SpriteRenderer>(true))
+                if (image.sprite == wand.bulletData.bulletSprite) sourceImage = image;
+            if (sourceImage == null) return;
+            if (chargePreview == null)
+            {
+                var root = new GameObject("Wand Charge Preview");
+                chargePreview = root.AddComponent<SpriteRenderer>();
+            }
+            chargePreview.sprite = wand.bulletData.bulletSprite;
+            chargePreview.color = wand.bulletData.tint;
+            chargePreview.sharedMaterial = sourceImage.sharedMaterial;
+            chargePreview.sortingLayerID = sourceImage.sortingLayerID;
+            chargePreview.sortingOrder = sourceImage.sortingOrder;
+            chargePreview.flipX = sourceImage.flipX;
+            chargePreview.flipY = sourceImage.flipY;
+            chargePreviewBaseScale = sourceImage.transform.lossyScale;
+            chargePreviewBaseAngle = source.transform.eulerAngles.z;
+            chargePreviewData = wand.bulletData;
+        }
+        weaponHolder?.RefreshPose();
+        Vector2 origin = weaponHolder != null ? weaponHolder.GetMuzzlePosition(wand)
+            : (Vector2)transform.TransformPoint(wand.firePointOffset);
+        Vector2 direction = weaponHolder != null ? weaponHolder.GetShotDirection(origin) : (Vector2)transform.right;
+        float charge = wand.maxChargeTime <= 0f ? 1f : Mathf.Clamp01((Time.time - chargeStartTime) / wand.maxChargeTime);
+        chargePreview.transform.position = origin;
+        chargePreview.transform.rotation = Quaternion.Euler(0f, 0f, wand.bulletData.preserveAngle
+            ? chargePreviewBaseAngle : Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        chargePreview.transform.localScale = chargePreviewBaseScale * Mathf.Max(0.01f, Mathf.Lerp(1f, wand.sizeMul, charge));
+        chargePreview.gameObject.SetActive(true);
+    }
+
     private void UpdateChargedAttackInput(IChargedProjectileWeapon chargedWeapon)
     {
         if (Mouse.current == null || !shootingEnabled)
@@ -440,11 +517,14 @@ public class PlayerShooter2D : MonoBehaviour
         }
     }
 
-    private bool Shoot(float? chargeRatio = null)
+    private bool Shoot(float? chargeRatio = null, bool special = false)
     {
-        if (waterBlocksAttacks || (regionTracker != null && regionTracker.IsInWater) ||
+        if (!shootingEnabled || isReloading || Time.time < nextShotTime || waterBlocksAttacks || (regionTracker != null && regionTracker.IsInWater) ||
             Mouse.current == null || inventoryUIController == null || equippedWeapon == null)
             return false;
+        if (mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) return false;
+        if (special && meleeAttack.IsAttacking) return false;
 
         bool shouldConsumeAmmo = equippedWeapon is not WandSO && equippedWeapon.consumeAmmo;
         if (shouldConsumeAmmo && !inventoryUIController.HasEquippedWeaponAmmo())
@@ -454,7 +534,7 @@ public class PlayerShooter2D : MonoBehaviour
         }
 
         weaponHolder?.RefreshPose();
-        if (equippedWeapon is MeleeSO && weaponHolder != null) player?.FaceAttack(weaponHolder.AimTarget);
+        if (!special && equippedWeapon is MeleeSO && weaponHolder != null) player?.FaceAttack(weaponHolder.AimTarget);
         Transform weaponTransform = weaponHolder != null ? weaponHolder.transform : transform;
         Vector3 firePointPosition = weaponHolder != null ? (Vector3)weaponHolder.GetMuzzlePosition(equippedWeapon)
             : weaponTransform.TransformPoint(equippedWeapon.firePointOffset);
@@ -478,6 +558,7 @@ public class PlayerShooter2D : MonoBehaviour
 
         // Ensure 2D projection stays strictly at Z = 0
         mouseWorldPos.z = 0f;
+        Vector2 releaseCursorPosition = mouseWorldPos;
 
         // 3. Calculate direction vector snapshot
         Vector2 shootDirection;
@@ -494,21 +575,37 @@ public class PlayerShooter2D : MonoBehaviour
 
         meleeAttack.SetWeaponHolder(weaponHolder);
         MeleeSO meleeWeapon = equippedWeapon as MeleeSO;
-        if (!TryPerformAttack(spawnPosition, shootDirection, chargeRatio, mouseWorldPos))
+        bool countsAsAttack = true;
+        bool performed;
+        if (special)
+        {
+            if (specialAttackManager == null)
+                specialAttackManager = FindFirstObjectByType<SpecialAttackManager>(FindObjectsInactive.Include);
+            lazerAttack.HideImmediate();
+            performed = specialAttackManager != null && specialAttackManager.TryPerform(equippedWeapon.specialAttackID,
+                new SpecialAttackContext(equippedWeapon, player, spawnPosition, shootDirection, mouseWorldPos),
+                CreateResourceConsumer(equippedWeapon), out countsAsAttack);
+        }
+        else performed = TryPerformAttack(spawnPosition, shootDirection, chargeRatio,
+            equippedWeapon is WandSO { attackMode: 3 } ? releaseCursorPosition : (Vector2)mouseWorldPos);
+        if (!performed)
         {
             lazerAttack.Hide();
             return false;
         }
 
-        player?.NotifyAttack();
-        player?.FaceAttack(mouseWorldPos);
+        if (countsAsAttack)
+        {
+            player?.NotifyAttack();
+            player?.FaceAttack(mouseWorldPos);
+        }
         if (equippedWeapon != null)
         {
             nextShotTime = Time.time + shootInterval;
             UpdateWeaponFrames();
         }
 
-        if (meleeWeapon != null && animator != null)
+        if (!special && meleeWeapon != null && animator != null)
         {
             switch (meleeWeapon.attackAnimation)
             {
@@ -552,18 +649,14 @@ public class PlayerShooter2D : MonoBehaviour
         if (handler == null)
             return false;
 
-        // Consuming a limited-ammo item can unequip it, so capture its costs first.
-        WeaponSO attackingWeapon = equippedWeapon;
-        Func<bool> tryConsumeAmmo = () =>
+        if (!chargeRatio.HasValue && handler is IVariableMPCostAttackHandler variableCost)
         {
-            int mpCost = Mathf.Max(0, attackingWeapon.MPCost);
-            if (mpCost > 0 && (player == null || player.Data == null || player.Data.currentMP < mpCost))
-                return false;
-            bool usesAmmo = attackingWeapon is not WandSO && attackingWeapon.consumeAmmo;
-            if (usesAmmo && !inventoryUIController.TryConsumeEquippedWeaponAmmo())
-                return false;
-            return mpCost == 0 || player.TryUseMP(mpCost);
-        };
+            WeaponSO attackingWeapon = equippedWeapon;
+            return variableCost.TryPerformWithMPCost(attackingWeapon, origin,
+                cost => CreateResourceConsumer(attackingWeapon, cost)(), player);
+        }
+
+        Func<bool> tryConsumeAmmo = CreateResourceConsumer(equippedWeapon);
         if (chargeRatio.HasValue)
         {
             return handler is IChargedAttackHandler chargedHandler && chargedHandler.TryPerformCharged(
@@ -575,5 +668,26 @@ public class PlayerShooter2D : MonoBehaviour
         }
 
         return handler.TryPerform(equippedWeapon, origin, direction, tryConsumeAmmo, targetPosition, player);
+    }
+
+    private Func<bool> CreateResourceConsumer(WeaponSO attackingWeapon, int? overrideMPCost = null)
+    {
+        // Capture the weapon: consuming the final item can unequip it immediately.
+        return () =>
+        {
+            int mpCost = Mathf.Max(0, overrideMPCost ?? attackingWeapon.MPCost);
+            if (attackingWeapon is MeleeSO { attackType: 3 })
+            {
+                if (player == null || player.Data == null || (!player.IsGodMode && player.Data.currentHealth <= mpCost)) return false;
+                if (attackingWeapon.consumeAmmo && !inventoryUIController.TryConsumeEquippedWeaponAmmo()) return false;
+                if (!player.IsGodMode) player.Data.ApplyDamage(mpCost);
+                player.UpdatePlayerBarsFromData();
+                return true;
+            }
+            if (mpCost > 0 && (player == null || player.Data == null || player.Data.currentMP < mpCost)) return false;
+            bool usesAmmo = attackingWeapon is not WandSO && attackingWeapon.consumeAmmo;
+            if (usesAmmo && !inventoryUIController.TryConsumeEquippedWeaponAmmo()) return false;
+            return mpCost == 0 || player.TryUseMP(mpCost);
+        };
     }
 }

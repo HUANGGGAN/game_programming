@@ -13,7 +13,7 @@ public class MeleeSO : WeaponSO
 {
     [Header("Melee Stats")]
     public MeleeAttackAnimation attackAnimation = MeleeAttackAnimation.SwingAttack;
-    [Tooltip("0: Sector, 1: Dash, 2: Spin")][Range(0, 2)] public int attackType;
+    [Tooltip("0: Sector, 1: Dash, 2: Spin, 3: Scythe (MPCost spends HP)")][Range(0, 3)] public int attackType;
     [Min(0f)] public float attackRadius = 1f;
     [Min(1)] public int attackCount = 1;
     public float attackRange = 2.0f; // Range of the melee attack

@@ -116,7 +116,7 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
         }
         DrawAttackRange(origin, direction,
             Mathf.Max(0f, weapon.attackType == 1 ? weapon.attackRadius : weapon.attackRange),
-            weapon.attackType == 0 ? Mathf.Clamp(weapon.attackAngle, 0f, 360f) : 360f,
+            (weapon.attackType == 0 || weapon.attackType == 3) ? Mathf.Clamp(weapon.attackAngle, 0f, 360f) : 360f,
             opacity);
     }
 
@@ -145,7 +145,7 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
             ? (Vector2)attacker.transform.position : origin;
         previousDashOrigin = activeOrigin;
         activeDirection = direction.normalized;
-        activeDuration = meleeWeapon.attackType == 0 ? Mathf.Max(0f, meleeWeapon.attackDuration) : Mathf.Max(Time.fixedDeltaTime, meleeWeapon.attackDuration);
+        activeDuration = meleeWeapon.attackType == 0 || meleeWeapon.attackType == 3 ? Mathf.Max(0f, meleeWeapon.attackDuration) : Mathf.Max(Time.fixedDeltaTime, meleeWeapon.attackDuration);
         elapsedDuration = 0f;
         completedAttacks = 0;
         BeginStrike();
@@ -214,7 +214,7 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
 
     private void ApplyAttack()
     {
-        float halfAngle = activeWeapon.attackType == 0 ? Mathf.Clamp(activeWeapon.attackAngle, 0f, 360f) * 0.5f : 180f;
+        float halfAngle = (activeWeapon.attackType == 0 || activeWeapon.attackType == 3) ? Mathf.Clamp(activeWeapon.attackAngle, 0f, 360f) * 0.5f : 180f;
         Collider2D[] colliders;
         if (activeWeapon.attackType == 1)
         {
@@ -249,6 +249,7 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
                 activeWeapon.attackAttributes,
                 EnemyDamageKind.Melee, activeCritical))
             {
+                if (!enemy.IsBoss && enemy.CurrentHealth <= 0f) WeaponKillCounter.Record(activeAttacker, activeWeapon);
                 hitEnemies.Add(enemy);
                 enemy.ApplyEffects(activeWeapon.effects, restoreAttacker: activeAttacker != null ? activeAttacker.RestoreEffectResource : null);
             }

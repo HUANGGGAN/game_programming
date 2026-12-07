@@ -41,7 +41,7 @@ public sealed class ChargedAttack : IWeaponAttackHandler, IChargedAttackHandler
 {
     public bool CanHandle(WeaponSO weapon)
     {
-        return weapon is IChargedProjectileWeapon &&
+        return weapon is not WandSO && weapon is IChargedProjectileWeapon &&
             weapon is IProjectileWeapon projectileWeapon && projectileWeapon.ProjectileData != null;
     }
 
@@ -122,6 +122,8 @@ internal static class ProjectileAttackExecutor
             bullet.transform.position = origin;
             bullet.Attacker = attacker;
             bullet.IsCritical = isCritical;
+            if (weapon is WandSO { attackMode: 3 } attractionWand && chargeRatio.HasValue)
+                bullet.SetSizeMultiplier(Mathf.Lerp(1f, attractionWand.sizeMul, Mathf.Clamp01(chargeRatio.Value)));
             bullet.Launch(shotDirection, shotDamage, speed, effectProbabilityMultiplier, targetPosition);
             firedAny = true;
         }

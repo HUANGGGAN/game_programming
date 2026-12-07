@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Unity.Cinemachine;
 using UnityEngine.Rendering.Universal;
@@ -29,7 +30,7 @@ public class BossManager : MonoBehaviour
         if (banana != null) { banana.SetAvailable(false); banana.gameObject.SetActive(false); }
         if (sealDoor != null) sealDoor.SetActive(false);
         if (bossPanel != null) bossPanel.SetActive(false);
-        MapObjectLoadManager.SetTreasureVisible(treasure, true);
+        SetTreasuresVisible(true);
     }
 
     public enum EncounterState { Sleeping, Active, Died, Awakening, Dying, Resetting }
@@ -39,8 +40,27 @@ public class BossManager : MonoBehaviour
     [SerializeField] private Image bossImage;
     [SerializeField] private Sprite treeBossPortrait;
     [SerializeField] private Sprite apeBossPortrait;
-    [SerializeField, Tooltip("Existing treasure object revealed when this boss encounter is completed.")]
-    private GameObject treasure;
+    [SerializeField, Tooltip("Existing treasure objects revealed when this boss encounter is completed.")]
+    private List<GameObject> treasures = new List<GameObject>();
+    [SerializeField, HideInInspector] private GameObject treasure; // Legacy scene reference.
+
+    private void MigrateTreasure()
+    {
+        if (treasures == null) treasures = new List<GameObject>();
+        if (treasure == null) return;
+        if (!treasures.Contains(treasure)) treasures.Add(treasure);
+        treasure = null;
+    }
+
+    private void Awake() => MigrateTreasure();
+    private void OnValidate() => MigrateTreasure();
+
+    private void SetTreasuresVisible(bool visible)
+    {
+        MigrateTreasure();
+        foreach (GameObject item in treasures)
+            MapObjectLoadManager.SetTreasureVisible(item, visible);
+    }
     [SerializeField] private GameObject sealDoor;
 
     [Header("Both Bosses - Camera")]
@@ -132,7 +152,7 @@ public class BossManager : MonoBehaviour
 
         state = EncounterState.Sleeping;
         EnsurePixelPerfectExtension(playerCamera);
-        if (treasure != null) treasure.SetActive(false);
+        SetTreasuresVisible(false);
         if (IsApe)
         {
             apeBoss.Died += OnBossDied;
@@ -406,7 +426,7 @@ public class BossManager : MonoBehaviour
         if (bossTrigger != null) bossTrigger.enabled = false;
         state = EncounterState.Dying;
         progressManager?.SaveBossDefeated(saveID);
-        if (!IsApe) MapObjectLoadManager.SetTreasureVisible(treasure, true);
+        if (!IsApe) SetTreasuresVisible(true);
         LeaveBossState();
         StopCheckpointShake();
         if (bossPanel != null) bossPanel.SetActive(false);
@@ -437,7 +457,7 @@ public class BossManager : MonoBehaviour
         if (bossPanel != null) bossPanel.SetActive(false);
         if (sealDoor != null) sealDoor.SetActive(false);
         state = EncounterState.Died;
-        if (IsApe) MapObjectLoadManager.SetTreasureVisible(treasure, true);
+        if (IsApe) SetTreasuresVisible(true);
         RestoreCameraSettings();
     }
 
@@ -519,7 +539,7 @@ public class BossManager : MonoBehaviour
         arenaCamera.gameObject.SetActive(false);
         yield return RestoreAfterBlend();
         if (sealDoor != null) sealDoor.SetActive(false);
-        if (IsApe) MapObjectLoadManager.SetTreasureVisible(treasure, true);
+        if (IsApe) SetTreasuresVisible(true);
         encounterRoutine = null;
     }
 

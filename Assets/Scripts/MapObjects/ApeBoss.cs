@@ -6,6 +6,8 @@ using UnityEngine.AI;
 /// <summary>Ape encounter actor. Movement and skills start after the entrance.</summary>
 public partial class ApeBoss : EnemyChase
 {
+    public override bool IsBoss => true;
+    public override bool CanBeExecuted => combatEnabled && !IsDead && base.CanBeExecuted;
     [SerializeField, Min(1f)] private float health = 500f;
     [SerializeField, Min(0f)] private float moveSpeed = 3f;
     [Header("Death Rewards and Presentation")]

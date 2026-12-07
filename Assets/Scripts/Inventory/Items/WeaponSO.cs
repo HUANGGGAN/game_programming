@@ -31,6 +31,8 @@ public interface IChargedProjectileWeapon
 public class WeaponSO : ItemSO
 {
     [Header("Weapon Stats")]
+    [Min(0), Tooltip("Right-click action configured on SpecialAttackManager. 0 is reserved and has no action.")]
+    public int specialAttackID;
     public float shootInterval = 1.0f; // Time between shots
     [Min(0)] public int MPCost = 0;
     public bool consumeAmmo = true; // Whether the weapon consumes ammo

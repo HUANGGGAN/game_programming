@@ -44,6 +44,18 @@ public class EnemyChase : MonoBehaviour, IEffectSource
     protected virtual float AttackDamage => Mathf.Round(damage * SpawnStatMultiplier);
     protected virtual float AttackKnockback => knockbackForce;
     protected virtual bool CanReceiveKnockback => true;
+    public virtual bool IsBoss => false;
+    public virtual bool CanBeExecuted => isActiveAndEnabled && !isDying && currentHealth > 0f;
+
+    public bool TryExecute()
+    {
+        if (!CanBeExecuted) return false;
+        float healthLost = currentHealth;
+        currentHealth = 0f;
+        EnemyFeedbackPool.Damaged(this, healthLost);
+        Die();
+        return true;
+    }
     protected virtual bool CanFlashOnHit => true;
     protected virtual bool CancelAttackOnHit => true;
 
@@ -275,6 +287,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     public void PullToward(Vector2 center, float force, float deltaTime)
     {
+        if (IsBoss) return;
         ApplyKnockback(center - (Vector2)transform.position, Mathf.Max(0f, force) * Mathf.Max(0f, deltaTime));
     }
 

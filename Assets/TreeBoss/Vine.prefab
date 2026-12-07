@@ -211,3 +211,5 @@ MonoBehaviour:
   knockbackDuration: 0.12
   vineImage: {fileID: 408359233329639027}
   vineHealth: 36
+  resistances: 
+  weaknesses: 0100000003000000

@@ -4,6 +4,8 @@ using UnityEngine;
 
 public partial class TreeBoss : EnemyChase
 {
+    public override bool IsBoss => true;
+    public override bool CanBeExecuted => combatEnabled && !IsDead && base.CanBeExecuted;
     [Header("Health")]
     [SerializeField, Min(1f)] private float health = 500f;
     [Header("Resistance and Weakness")]

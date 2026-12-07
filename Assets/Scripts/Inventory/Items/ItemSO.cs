@@ -29,6 +29,9 @@ public class ItemSO : ScriptableObject
     public int itemID; // Unique identifier for the item
     public ItemRarity rarity; // e.g., Common:1, Uncommon:2, Rare:3, Epic:4, Legendary:5, Mythic:6
     public Sprite icon;
+    [Tooltip("Optional sprite used only by WeaponHolder. Falls back to Icon when empty.")]
+    public Sprite weaponHolderIcon;
+    public Sprite WeaponHolderIcon => weaponHolderIcon != null ? weaponHolderIcon : icon;
     [Min(1)] public int maxStackSize = 1; // Maximum number of this item that can be stacked in one inventory slot
     public ItemTag tag = ItemTag.None; // Tag for categorizing the item
     [TextArea] public string description;

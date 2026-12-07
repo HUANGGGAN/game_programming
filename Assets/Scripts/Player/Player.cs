@@ -34,7 +34,7 @@ public class Player : MonoBehaviour, IEffectSource
     [SerializeField, Tooltip("Optional corpse prefab with DeadBody and a sprite. Without one, a body is created using Dead Body Sprite or the player's sprite.")]
     private DeadBody deadBodyPrefab;
     [SerializeField] private Sprite deadBodySprite;
-    [SerializeField, TextArea] private string deathRecoveryTutorialText = "死亡時掉落的金幣與物品會留在遺體中。\n回到死亡地點，按下 {Interact} 就能取回全部物品與金幣。\n若背包已滿，可整理背包後再次拾取。\n返回主選單後，尚未取回的遺體與物品將消失。";
+    [SerializeField, TextArea] private string deathRecoveryTutorialText = "死亡時掉落的金幣與物品會留在屍體。\n回到死亡地點按下 {Interact} 就能取回全部物品與金幣。";
     private bool droppedDeathLoot;
     private DeadBody pendingDeadBody;
     [SerializeField] private CanvasGroup damageFlash;
@@ -45,6 +45,9 @@ public class Player : MonoBehaviour, IEffectSource
     private bool shooterEnabledBeforeDeath;
     private Color colorBeforeDeath;
     private Vector3 initialPosition;
+    [Header("Boss Arena Teleport Positions")]
+    [SerializeField] private Vector2 treeBossArenaPosition = new Vector2(-135f, 14.5f);
+    [SerializeField] private Vector2 apeBossArenaPosition = new Vector2(110f, -120f);
     public bool IsDying { get; private set; }
     public bool IsGodMode { get; private set; }
     public event System.Action Died;
@@ -243,18 +246,11 @@ public class Player : MonoBehaviour, IEffectSource
         if (GameInput.Pressed(GameBinding.AddCoin))
             addMoney(100);
         if (GameInput.Pressed(GameBinding.Teleport))
-        {
-            // Release encounter-owned movement locks and camera control before moving home.
-            TeleportedHome?.Invoke();
-            EndMeleeDash();
-            ClearKnockback();
-            transform.position = initialPosition;
-            _rb.position = initialPosition;
-            _rb.linearVelocity = Vector2.zero;
-            _rb.angularVelocity = 0f;
-            Interactable.ClearSelection();
-            Physics2D.SyncTransforms();
-        }
+            TeleportTo(initialPosition);
+        else if (regionTracker != null && regionTracker.IsInRegion(RegionType.Home) && GameInput.Pressed(GameBinding.TeleportTreeBoss))
+            TeleportTo(new Vector3(treeBossArenaPosition.x, treeBossArenaPosition.y, transform.position.z));
+        else if (regionTracker != null && regionTracker.IsInRegion(RegionType.Home) && GameInput.Pressed(GameBinding.TeleportApeBoss))
+            TeleportTo(new Vector3(apeBossArenaPosition.x, apeBossArenaPosition.y, transform.position.z));
         Interactable.UpdateInteraction(transform);
         regionTracker?.RefreshRegions();
         UpdateCombatState(Time.deltaTime);
@@ -264,6 +260,20 @@ public class Player : MonoBehaviour, IEffectSource
         if (IsDying) return;
         ReadMovementInput();
         FaceTowardCursor();
+    }
+
+    private void TeleportTo(Vector3 position)
+    {
+        // Existing encounter listeners release their camera and restrictions before any teleport.
+        TeleportedHome?.Invoke();
+        EndMeleeDash();
+        ClearKnockback();
+        transform.position = position;
+        _rb.position = position;
+        _rb.linearVelocity = Vector2.zero;
+        _rb.angularVelocity = 0f;
+        Interactable.ClearSelection();
+        Physics2D.SyncTransforms();
     }
 
     private void OnDisable()

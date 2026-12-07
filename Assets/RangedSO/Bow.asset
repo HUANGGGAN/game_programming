@@ -15,12 +15,14 @@ MonoBehaviour:
   itemName: "\u5F13"
   itemID: 11
   rarity: 1
-  icon: {fileID: -5891007321772614072, guid: 1afe4df6fb66d8d2bbaf807f6d42e05e, type: 3}
+  icon: {fileID: 1632237298157059045, guid: 55e9e4b398a2d3618929e23fb347fed2, type: 3}
+  weaponHolderIcon: {fileID: -5891007321772614072, guid: 1afe4df6fb66d8d2bbaf807f6d42e05e, type: 3}
   maxStackSize: 1
   tag: 1
   description: "\u653B\u64CA\uFF1A3-21 \u653B\u901F\uFF1A0.25-0.55\n\u84C4\u529B\u6B66\u5668"
   minPiece: 15
   maxPiece: 25
+  specialAttackID: 0
   shootInterval: 0.25
   MPCost: 0
   consumeAmmo: 0

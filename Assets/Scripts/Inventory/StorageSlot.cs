@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class StorageSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
-    IDropHandler, IPointerClickHandler
+    IDropHandler, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Image itemIconImage;
     [SerializeField] private TMP_Text countText;
@@ -16,7 +16,39 @@ public class StorageSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     public bool IsDragging { get; private set; }
     public static StorageSlot DraggedSlot { get; private set; }
     public static event System.Action DragEnded;
+    [SerializeField, Min(0f)] private float descriptionHoverDelay = 0.5f;
+    private InventoryUIController descriptionUI;
+    private PointerEventData hoverEvent;
+    private bool pointerInside;
+    private float hoverStartedAt;
     private CanvasGroup iconGroup;
+
+    public void OnPointerEnter(PointerEventData data)
+    {
+        pointerInside = true;
+        hoverEvent = data;
+        hoverStartedAt = Time.unscaledTime;
+    }
+    public void OnPointerExit(PointerEventData data)
+    {
+        pointerInside = false;
+        descriptionUI?.HideItemDescription(this);
+    }
+    private void Update()
+    {
+        if (!pointerInside) return;
+        if (DraggedSlot != null || InventorySlot.DraggedSlot != null)
+        {
+            hoverStartedAt = Time.unscaledTime;
+            descriptionUI?.HideItemDescription(this);
+            return;
+        }
+        if (Time.unscaledTime - hoverStartedAt < descriptionHoverDelay) return;
+        if (descriptionUI == null) descriptionUI = FindFirstObjectByType<InventoryUIController>(FindObjectsInactive.Include);
+        Vector2 cursor = UnityEngine.InputSystem.Mouse.current != null
+            ? UnityEngine.InputSystem.Mouse.current.position.ReadValue() : hoverEvent.position;
+        descriptionUI?.ShowItemDescription(this, CurrentItem, cursor, hoverEvent.enterEventCamera);
+    }
     private Transform originalParent;
     private int originalSibling;
     private Vector3 originalPosition;
@@ -60,6 +92,7 @@ public class StorageSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
         if (CurrentItem == null || itemIconImage == null || itemIconImage.sprite == null || Manager == null ||
             StateManager.Instance.CurrentState != GameState.Storage)
             return;
+        descriptionUI?.HideItemDescription(this);
         IsDragging = true;
         DraggedSlot = this;
         Transform icon = itemIconImage.transform;
@@ -123,6 +156,8 @@ public class StorageSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
 
     private void OnDisable()
     {
+        pointerInside = false;
+        descriptionUI?.HideItemDescription(this);
         EndDrag();
     }
 }

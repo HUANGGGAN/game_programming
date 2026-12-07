@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 public class InventoryUIController : MonoBehaviour
 {
+    private readonly System.Collections.Generic.Dictionary<TMP_Text, Color> costColors = new System.Collections.Generic.Dictionary<TMP_Text, Color>();
     private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance?.Inventory;
     [Header("Inventory Stats")]
     private GameDataManager.PlayerAPI playerData => GameDataManager.Instance?.Player;
@@ -50,7 +51,7 @@ public class InventoryUIController : MonoBehaviour
     [SerializeField] private RectTransform descriptionPanel;
     [SerializeField] private TMP_Text descriptionText;
     [SerializeField] private Vector2 descriptionCursorOffset = new Vector2(16f, 0f);
-    private InventorySlot descriptionOwner;
+    private Component descriptionOwner;
 
     private Canvas dragCanvas;
     private Transform draggedIcon;
@@ -171,18 +172,20 @@ public class InventoryUIController : MonoBehaviour
     }
 
     public void ShowItemDescription(InventorySlot owner, Vector2 cursor, Camera eventCamera)
+        => ShowItemDescription(owner, owner != null ? owner.CurrentItem : null, cursor, eventCamera);
+
+    public void ShowItemDescription(Component owner, ItemSO item, Vector2 cursor, Camera eventCamera)
     {
-        if (owner != null && owner.CurrentItem != null && string.IsNullOrWhiteSpace(owner.CurrentItem.description))
+        if (owner == null || item == null || string.IsNullOrWhiteSpace(item.description))
         {
-            HideItemDescription();
+            HideItemDescription(owner);
             return;
         }
-        if (descriptionPanel == null || descriptionText == null || owner == null || owner.CurrentItem == null ||
-            InventorySlot.DraggedSlot != null || !isActiveAndEnabled)
+        if (descriptionPanel == null || descriptionText == null || InventorySlot.DraggedSlot != null || StorageSlot.DraggedSlot != null)
             return;
 
         descriptionOwner = owner;
-        descriptionText.text = owner.CurrentItem.description ?? string.Empty;
+        descriptionText.text = item.description;
         bool onRight = RectTransformUtility.WorldToScreenPoint(eventCamera, owner.transform.position).x < Screen.width * 0.5f;
         bool onTop = RectTransformUtility.WorldToScreenPoint(eventCamera, owner.transform.position).y < Screen.height * 0.5f;
         descriptionPanel.pivot = new Vector2(onRight ? 0f : 1f, onTop ? 0f : 1f);
@@ -196,7 +199,7 @@ public class InventoryUIController : MonoBehaviour
         descriptionPanel.SetAsLastSibling();
     }
 
-    public void HideItemDescription(InventorySlot owner = null)
+    public void HideItemDescription(Component owner = null)
     {
         if (owner != null && descriptionOwner != owner)
             return;
@@ -474,7 +477,10 @@ public class InventoryUIController : MonoBehaviour
             {
                 InventorySlotData slot = GetSlotData(InventorySlotType.Weapon, i);
                 WeaponSO weapon = slot != null && slot.count > 0 ? slot.ResolveWeapon() : null;
-                weaponMPCostTexts[i].text = weapon != null ? Mathf.Max(0, weapon.MPCost).ToString() : string.Empty;
+                if (!costColors.ContainsKey(weaponMPCostTexts[i])) costColors[weaponMPCostTexts[i]] = weaponMPCostTexts[i].color;
+                weaponMPCostTexts[i].color = weapon is MeleeSO { attackType: 3 } ? Color.red : costColors[weaponMPCostTexts[i]];
+                weaponMPCostTexts[i].text = weapon is WandSO { attackMode: 4 } ? "?" :
+                    weapon != null ? Mathf.Max(0, weapon.MPCost).ToString() : string.Empty;
             }
         }
         if (weaponTypeTexts != null)

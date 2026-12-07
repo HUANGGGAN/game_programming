@@ -18,9 +18,10 @@ MonoBehaviour:
   icon: {fileID: -9182177788924653191, guid: 1f7cb5b0e02cc5681abfa4efe990d5db, type: 3}
   maxStackSize: 99
   tag: 1
-  description: "\u795E\u79D8\u7684\u9999\u8549\uFF0C\u53EA\u6709\u4E00\u6B21\u4F7F\u7528\u6A5F\u6703\n(boss\u5C0D\u6B64\u6709\u6297\u6027)"
+  description: "\u653B\u64CA999\n\u795E\u79D8\u7684\u9999\u8549\uFF0C\u53EA\u6709\u4E00\u6B21\u4F7F\u7528\u6A5F\u6703\n(boss\u5C0D\u6B64\u6709\u6297\u6027)"
   minPiece: 0
   maxPiece: 0
+  specialAttackID: 0
   shootInterval: 1
   MPCost: 0
   consumeAmmo: 1

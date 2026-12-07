@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class Boss : EnemyChase
 {
+    public override bool IsBoss => true;
     public enum MovingState { Normal, Charging, Dashing, DashCooldown }
 
     [Header("Boss Movement")]

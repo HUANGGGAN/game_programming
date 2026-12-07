@@ -52,7 +52,8 @@ public sealed class GameDataManager : MonoBehaviour
     {
         if (instance != null && instance != this) { Destroy(this); return; }
         instance = this;
-        DontDestroyOnLoad(transform.root.gameObject);
+        if (transform.root.gameObject.scene.name != "DontDestroyOnLoad")
+            DontDestroyOnLoad(transform.root.gameObject);
     }
     private LevelData Active
     {

@@ -58,6 +58,9 @@ public class SceneLoader : MonoBehaviour
             return;
         }
         Instance = this;
+        // Establish ownership before adding managers: their Awake runs immediately.
+        transform.SetParent(null, true);
+        if (gameObject.scene.name != "DontDestroyOnLoad") DontDestroyOnLoad(gameObject);
         chunkStreamer = GetComponent<MapChunkStreamer>();
         if (chunkStreamer == null) chunkStreamer = gameObject.AddComponent<MapChunkStreamer>();
         _ = GameDataManager.Instance;
@@ -66,8 +69,6 @@ public class SceneLoader : MonoBehaviour
         if (gameplaySave == null) gameplaySave = ScriptableObject.CreateInstance<GameplaySaveSO>();
         // A flag from an authored asset does not represent a saved runtime session after restarting the app.
         gameplaySave.isSaved = false;
-        transform.SetParent(null, true);
-        DontDestroyOnLoad(gameObject);
         if (loadingPanel != null) loadingPanel.SetActive(false);
     }
 

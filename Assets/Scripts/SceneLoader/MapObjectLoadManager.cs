@@ -29,7 +29,8 @@ public sealed class MapObjectLoadManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
-        DontDestroyOnLoad(transform.root.gameObject);
+        if (transform.root.gameObject.scene.name != "DontDestroyOnLoad")
+            DontDestroyOnLoad(transform.root.gameObject);
     }
     private void OnEnable()
     {

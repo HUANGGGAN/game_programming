@@ -1054,8 +1054,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 5822e6f77e0b4ccb6858d53f0c0df6ee, type: 2}
-  m_sharedMaterial: {fileID: 1571140008487356840, guid: 5822e6f77e0b4ccb6858d53f0c0df6ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f49962c2192778fb7a9190f2347a2fd8, type: 2}
+  m_sharedMaterial: {fileID: -8404618870135815049, guid: f49962c2192778fb7a9190f2347a2fd8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1441,6 +1441,7 @@ MonoBehaviour:
   simulatedProgressTime: 8
   tutorialData: {fileID: 11400000, guid: 8033678455994638ac3d09304cabbf0f, type: 2}
   gameplaySave: {fileID: 11400000, guid: 0b2f37a45a834388b92fee6b01e8b846, type: 2}
+  streamMapChunks: 1
 --- !u!4 &1496733143
 Transform:
   m_ObjectHideFlags: 0

@@ -230,6 +230,8 @@ public class BossManager : MonoBehaviour
         entranceIndicator.SetActive(true);
         apeBoss.transform.position = landing + Vector3.up * apeJumpHeight;
         apeBoss.gameObject.SetActive(true);
+        apeBoss.FaceJumpDirection(Vector2.down);
+        apeBoss.SetJumpVisual(0f);
         if (bossPanel != null) bossPanel.SetActive(true);
         // Hold the current view during the jump; frame the arena after the impact.
         arenaCamera.transform.position = outputCamera.transform.position;
@@ -243,6 +245,7 @@ public class BossManager : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, apeEntranceDuration));
             fill.localScale = fillScale * t;
+            apeBoss.SetJumpVisual(t);
             if (Time.deltaTime > 0f)
                 arenaCamera.transform.position = SnapCameraPosition(impactCameraPosition + (Vector3)(Random.insideUnitCircle * apeAirShakeAmount));
             apeBoss.transform.position = landing + Vector3.up * (apeJumpHeight * (1f - t * t));
@@ -250,6 +253,7 @@ public class BossManager : MonoBehaviour
         }
         fill.localScale = fillScale;
         apeBoss.transform.position = landing;
+        apeBoss.ShowLandingVisual();
         ParticlePool.Instance?.Play("5", landing);
         banana.gameObject.SetActive(false);
         if (encounterPlayer != null && !encounterPlayer.IsDying &&
@@ -274,6 +278,7 @@ public class BossManager : MonoBehaviour
         }
         arenaCamera.transform.position = impactCameraPosition;
         impactShaking = false;
+        apeBoss.RestoreNormalVisual();
         LensSettings fromLens = arenaCamera.Lens;
         Vector3 target = new Vector3((apeArenaLeft + apeArenaRight) * 0.5f, landing.y, impactCameraPosition.z);
         float targetSize = Mathf.Max(0.01f, Mathf.Abs(apeArenaRight - apeArenaLeft)) * 0.5f / Mathf.Max(0.01f, outputCamera.aspect);

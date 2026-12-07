@@ -31,6 +31,8 @@ public class EnemyChase : MonoBehaviour, IEffectSource
     protected virtual float EffectMovementMultiplier => EffectRuntime.GetMovementMultiplier(activeEffects);
     protected virtual EnemyAttackType AttackType => EnemyData != null ? EnemyData.attackType : EnemyAttackType.Melee;
     private IEnemyAttackModule attackModule;
+    protected bool IsAttackInProgress => attackModule != null && attackModule.IsAttacking;
+    protected float AttackVisualProgress => attackModule is EnemyAttackModule module ? module.Progress : 0f;
 
     public float SpawnStatMultiplier { get; private set; } = 1f;
     public void ConfigureSpawnStats(float multiplier)

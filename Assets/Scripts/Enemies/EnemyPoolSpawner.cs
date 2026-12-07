@@ -151,6 +151,14 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
         return false;
     }
 
+    public void DespawnInRect(Rect area)
+    {
+        foreach (List<GameObject> pool in pools.Values)
+            foreach (GameObject enemy in pool)
+                if (enemy != null && enemy.activeInHierarchy && area.Contains(enemy.transform.position))
+                    Despawn(enemy);
+    }
+
     public void DespawnAll()
     {
         foreach (List<GameObject> pool in pools.Values)

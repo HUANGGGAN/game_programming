@@ -44,9 +44,29 @@ public class RegionTracker : MonoBehaviour
     {
         if (!isActiveAndEnabled) return;
         RegionType regions = RegionType.None;
+        RegionType replacement = RegionType.None, replacementMask = RegionType.None;
+        int highestPriority = int.MinValue;
+        bool hasOverride = false;
         if (playerColliders == null) playerColliders = GetComponentsInChildren<Collider2D>(true);
         foreach (Region region in Region.ActiveRegions)
-            if (region != null && region.isActiveAndEnabled && region.ContainsAny(playerColliders)) regions |= region.Type;
+        {
+            if (region == null || !region.isActiveAndEnabled || !region.ContainsAny(playerColliders)) continue;
+            if (!region.OverridesRegions) { regions |= region.Type; continue; }
+            if (!hasOverride || region.OverridePriority > highestPriority)
+            {
+                hasOverride = true;
+                highestPriority = region.OverridePriority;
+                replacement = region.Type;
+                replacementMask = region.OverrideMask;
+            }
+            else if (region.OverridePriority == highestPriority)
+            {
+                // Equal-priority overrides combine deterministically, regardless of registration order.
+                replacement |= region.Type;
+                replacementMask |= region.OverrideMask;
+            }
+        }
+        if (hasOverride) regions = (regions & ~replacementMask) | replacement;
         bool changed = CurrentRegions != regions;
         SetRegions(regions);
         UpdateRegionEffects(changed);

@@ -21,6 +21,22 @@ public class Region : MonoBehaviour
     [SerializeField] private RegionType regionType = RegionType.Water;
     public RegionType Type => regionType;
     public void SetType(RegionType type) => regionType = type;
+    public const RegionType TerrainTypes = RegionType.Water | RegionType.IceWater | RegionType.Lava |
+        RegionType.Lavarock | RegionType.Fire | RegionType.Frozen;
+    [Header("Overlap Override")]
+    [SerializeField, Tooltip("Replace selected terrain types while the player overlaps this region. None can represent a dry path.")]
+    private bool overrideRegions;
+    [SerializeField] private int overridePriority = 10;
+    [SerializeField] private RegionType overrideMask = TerrainTypes;
+    public bool OverridesRegions => overrideRegions;
+    public int OverridePriority => overridePriority;
+    public RegionType OverrideMask => overrideMask;
+    public void ConfigureOverride(RegionType mask = TerrainTypes, int priority = 10)
+    {
+        overrideRegions = true;
+        overrideMask = mask;
+        overridePriority = priority;
+    }
     internal static readonly HashSet<Region> ActiveRegions = new HashSet<Region>();
     private Collider2D[] regionColliders;
     private readonly List<Collider2D> overlaps = new List<Collider2D>();

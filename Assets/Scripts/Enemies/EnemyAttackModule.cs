@@ -25,6 +25,7 @@ public abstract class EnemyAttackModule : IEnemyAttackModule
     private float lastAttackTime, elapsed;
     private bool wasStopped;
     public bool IsAttacking { get; private set; }
+    public float Progress => IsAttacking ? (duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f) : 0f;
 
     protected EnemyAttackModule(EnemyChase owner, NavMeshAgent agent, AttackIndicator indicator,
         float range, float interval, float duration, Action<Vector2> face)

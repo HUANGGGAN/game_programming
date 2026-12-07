@@ -36,6 +36,9 @@ public class SceneLoader : MonoBehaviour
     [SerializeField] private GameplaySaveSO gameplaySave;
     public bool IsResuming { get; private set; }
     public bool HasSavedGame => gameplaySave != null && gameplaySave.isSaved;
+    [Header("Map Chunk Streaming")]
+    [SerializeField] private bool streamMapChunks = true;
+    private MapChunkStreamer chunkStreamer;
     private bool gameStarted;
     private bool sceneLoadFailed;
 
@@ -55,6 +58,8 @@ public class SceneLoader : MonoBehaviour
             return;
         }
         Instance = this;
+        chunkStreamer = GetComponent<MapChunkStreamer>();
+        if (chunkStreamer == null) chunkStreamer = gameObject.AddComponent<MapChunkStreamer>();
         _ = GameDataManager.Instance;
         if (MapObjectLoadManager.Instance == null && GetComponent<MapObjectLoadManager>() == null)
             gameObject.AddComponent<MapObjectLoadManager>();
@@ -74,7 +79,7 @@ public class SceneLoader : MonoBehaviour
         if (IsLoading || gameStarted) return;
         var scenes = new List<string> { mainScene };
         if (levelScenes != null) scenes.AddRange(levelScenes);
-        if (loadMap) scenes.Add(mapScene);
+        if (loadMap && !streamMapChunks) scenes.Add(mapScene);
         if (!ValidateScenes(scenes)) return;
         IsResuming = false;
         if (loadMap) gameplaySave.isSaved = false;
@@ -90,7 +95,7 @@ public class SceneLoader : MonoBehaviour
         if (IsLoading || gameStarted || !HasSavedGame || GameInput.HasConflicts) return;
         var scenes = new List<string> { mainScene };
         if (mainGameScenes != null) scenes.AddRange(mainGameScenes);
-        scenes.Add(mapScene);
+        if (!streamMapChunks) scenes.Add(mapScene);
         if (!ValidateScenes(scenes)) return;
         IsResuming = true;
         GameDataManager.Instance.SelectLevel(GameplayLevel.MainGame, false);
@@ -147,6 +152,7 @@ public class SceneLoader : MonoBehaviour
     private IEnumerator LoadGame(List<string> scenes, bool returningToMenu)
     {
         SetLoading(true);
+        if (chunkStreamer != null) yield return chunkStreamer.StopStreaming();
         sceneLoadFailed = false;
         displayedProgress = targetProgress = 0f;
         if (progressBar != null) progressBar.SetProgress(0f);
@@ -173,6 +179,11 @@ public class SceneLoader : MonoBehaviour
         }
         Scene main = SceneManager.GetSceneByName(System.IO.Path.GetFileNameWithoutExtension(scenes[0]));
         if (main.IsValid() && main.isLoaded) SceneManager.SetActiveScene(main);
+        if (!returningToMenu && streamMapChunks && GameDataManager.Instance.ActiveLevel == GameplayLevel.MainGame)
+        {
+            yield return chunkStreamer.WarmUp();
+            if (chunkStreamer.Error != null) { sceneLoadFailed = true; FinishFailedLoad(); yield break; }
+        }
         SetProgress(0.95f, "Finishing loading...");
         yield return null;
         // Release assets from the previous level while the persistent screen still covers the transition.
@@ -213,6 +224,24 @@ public class SceneLoader : MonoBehaviour
             Debug.LogException(exception, this);
             return null;
         }
+    }
+
+    public void BeginChunkTransition()
+    {
+        if (IsLoading) return;
+        displayedProgress = targetProgress = 0f;
+        if (progressBar != null) progressBar.SetProgress(0f);
+        if (loadingPanel != null) loadingPanel.SetActive(true);
+        SetLoading(true);
+        SetProgress(0f, "正在載入地圖……");
+    }
+
+    public void SetChunkProgress(float progress, string message) => SetProgress(progress, message);
+
+    public void EndChunkTransition()
+    {
+        if (loadingPanel != null) loadingPanel.SetActive(false);
+        SetLoading(false);
     }
 
     private void SetProgress(float progress, string message)

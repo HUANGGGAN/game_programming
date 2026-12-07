@@ -63,7 +63,7 @@ MonoBehaviour:
   damage: 9
   knockbackForce: 4
   attackInterval: 0.9
-  attackDuration: 0.15
+  attackDuration: 0.3
   attackAttributes: 
   speed: 3
   HP: 60

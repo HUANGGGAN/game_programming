@@ -111,3 +111,5 @@ InitTestScene*.unity*
 /[Aa]ssets/Map
 /[Aa]ssets/All_maps_stuff/
 
+# Local recovery copies; keep outside Unity Assets.
+/GitRecoveryBackup/

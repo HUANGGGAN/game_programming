@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public enum GameState { Playing, Inventory, Tutorial, Merchant, Purchase, Decomposition, Storage, Map, Boss, Pause }
+public enum GameState { Playing, Inventory, Tutorial, Merchant, Purchase, Decomposition, Storage, Map, Boss, Pause, Dialog }
 
 public class StateManager : MonoBehaviour
 {
@@ -25,9 +25,11 @@ public class StateManager : MonoBehaviour
     public bool IsGameplay => !SceneLoader.IsLoading && (CurrentState == GameState.Playing || CurrentState == GameState.Boss);
     public bool IsBossEncounter => IsBossState(CurrentState == GameState.Pause ? stateBeforePause : CurrentState);
     private bool IsBossState(GameState state) => state == GameState.Boss ||
+        (state == GameState.Dialog && (stateBeforeDialog == GameState.Boss || stateBeforeDialog == GameState.Inventory && stateBeforeInventory == GameState.Boss)) ||
         (state == GameState.Inventory && stateBeforeInventory == GameState.Boss) ||
         (state == GameState.Tutorial && (stateBeforeTutorial == GameState.Boss ||
             (stateBeforeTutorial == GameState.Inventory && stateBeforeInventory == GameState.Boss)));
+    private GameState stateBeforeDialog = GameState.Playing;
     private GameState stateBeforePause = GameState.Playing;
     public bool IsPausedTutorial => CurrentState == GameState.Pause && stateBeforePause == GameState.Tutorial;
     private GameState stateBeforeInventory = GameState.Playing;
@@ -60,10 +62,11 @@ public class StateManager : MonoBehaviour
             SetState(state);
             return true;
         }
-        if (IsBossEncounter && state != GameState.Inventory && state != GameState.Boss && state != GameState.Tutorial) return false;
+        if (IsBossEncounter && state != GameState.Inventory && state != GameState.Boss && state != GameState.Tutorial && state != GameState.Dialog) return false;
         // Only closing the tutorial can restore the state underneath it.
-        if (CurrentState == GameState.Tutorial)
+        if (CurrentState == GameState.Tutorial || CurrentState == GameState.Dialog)
             return false;
+        if (state == GameState.Dialog) stateBeforeDialog = CurrentState;
         if (state == GameState.Tutorial)
             stateBeforeTutorial = CurrentState;
         if (state == GameState.Inventory)
@@ -79,12 +82,13 @@ public class StateManager : MonoBehaviour
         {
             stateBeforeInventory = GameState.Playing;
             stateBeforeTutorial = GameState.Playing;
+            stateBeforeDialog = GameState.Playing;
             SetState(GameState.Playing);
             return;
         }
         if (CurrentState != state)
             return;
-        SetState(state == GameState.Pause ? stateBeforePause : state == GameState.Tutorial ? stateBeforeTutorial :
+        SetState(state == GameState.Dialog ? stateBeforeDialog : state == GameState.Pause ? stateBeforePause : state == GameState.Tutorial ? stateBeforeTutorial :
             state == GameState.Inventory ? stateBeforeInventory :
             state == GameState.Purchase || state == GameState.Decomposition ? GameState.Merchant : GameState.Playing);
     }

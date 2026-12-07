@@ -320,17 +320,22 @@ public class Player : MonoBehaviour, IEffectSource
                     return;
                 }
                 _rb.linearVelocity = meleeDashDirection * (distance / Time.fixedDeltaTime);
+                MapChunkStreamer.Instance?.ConstrainVelocity(_rb, Time.fixedDeltaTime);
                 return;
             }
         }
         // Let physics own movement until the knockback impulse has finished.
         if (isKnockedBack)
+        {
+            MapChunkStreamer.Instance?.ConstrainVelocity(_rb, Time.fixedDeltaTime);
             return;
+        }
 
         bool isRunning = GameInput.Held(GameBinding.Run);
         float effectiveMoveSpeed = moveSpeed * (isRunning ? runSpeedMultiplier : 1f) * (IsGodMode ? 5f : 1f) * EffectRuntime.GetMovementMultiplier(activeEffects) *
             (regionTracker != null ? regionTracker.MovementMultiplier : 1f);
         _rb.linearVelocity = _inputVector * effectiveMoveSpeed;
+        MapChunkStreamer.Instance?.ConstrainVelocity(_rb, Time.fixedDeltaTime);
     }
 
     private void ReadMovementInput()

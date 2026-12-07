@@ -142,6 +142,7 @@ public class RegionEnemySpawner : MonoBehaviour
     private bool IsAllowed(GameObject prefab, Vector3 point)
     {
         if (point.x < -150f || point.x > 150f || point.y < -150f || point.y > 150f) return false;
+        if (MapChunkStreamer.Instance != null && !MapChunkStreamer.Instance.IsPositionLoaded(point)) return false;
         if (!collidersByPrefab.TryGetValue(prefab, out List<Collider2D> areas)) return false;
         foreach (Collider2D area in areas)
         {

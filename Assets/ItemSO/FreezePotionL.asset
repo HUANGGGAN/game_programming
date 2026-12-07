@@ -18,7 +18,7 @@ MonoBehaviour:
   icon: {fileID: -380319215967110702, guid: 210168b04eb33fe09b40ead36536ee31, type: 3}
   maxStackSize: 5
   tag: 0
-  description: "\u514D\u75AB4\u7D1A\u5BD2\u51B760\u79D2\n(4\u7D1A\u5BD2\u51B7\u6703\u628A\u4F60\u51CD\u4F4F)"
+  description: "\u514D\u75AB4\u7D1A\u4EE5\u4E0B\u5BD2\u51B760\u79D2\n(4\u7D1A\u5BD2\u51B7\u6703\u628A\u4F60\u51CD\u4F4F)"
   minPiece: 0
   maxPiece: 0
   id: 15

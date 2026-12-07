@@ -25,6 +25,9 @@ public partial class ApeBoss
         [Min(0f)] public float knockbackForce = 8f;
         public EffectDefinition[] effects;
         public Sprite jumpImage;
+        public Sprite jump2Image;
+        public Sprite landImage;
+        [Min(0f)] public float landingPoseDuration = 0.2f;
         public GameObject circleIndicatorPrefab;
         public ApeIcePuddle puddlePrefab;
         public Sprite puddlePhase1, puddlePhase2;
@@ -251,7 +254,12 @@ public partial class ApeBoss
             navigationWarningShown = false;
             bool hop = Vector2.Distance(transform.position, point) >= minimumHopDistance &&
                 (distance > preferred + rangeTolerance * 2f || (comfortable && Vector2.Dot(direction, away) < 0f));
-            if (hop) yield return FlyTo(point, hopDuration, hopHeight);
+            if (hop)
+            {
+                yield return FlyTo(point, hopDuration, hopHeight);
+                yield return Wait(jump.landingPoseDuration);
+                RestoreNormalVisual();
+            }
             else
             {
                 MoveTo(point, moveSpeed);
@@ -275,10 +283,27 @@ public partial class ApeBoss
         else yield return Wait(0.2f);
     }
 
+    public void SetJumpVisual(float progress)
+    {
+        Sprite image = progress >= 0.25f && progress < 0.7f ? jump.jump2Image : jump.jumpImage;
+        SetImage(image != null ? image : jump.jumpImage);
+    }
+    public void ShowLandingVisual() => SetImage(jump.landImage != null ? jump.landImage : restImage);
+    public void RestoreNormalVisual() => SetImage(restImage);
+
+    public void FaceJumpDirection(Vector2 direction)
+    {
+        // A vertical jump has no horizontal travel: face the player instead.
+        if (Mathf.Abs(direction.x) <= 0.01f && PlayerTarget != null)
+            direction = (Vector2)PlayerTarget.position - (Vector2)transform.position;
+        FaceDirection(direction);
+    }
+
     private IEnumerator FlyTo(Vector3 target, float seconds, float height)
     {
         StopMoving();
         Vector3 start = transform.position;
+        FaceJumpDirection((Vector2)(target - start));
         safeLanding = target;
         Rigidbody2D body = GetComponent<Rigidbody2D>();
         flightBodyType = body.bodyType;
@@ -292,6 +317,7 @@ public partial class ApeBoss
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, seconds));
+            SetJumpVisual(t);
             Vector3 position = Vector3.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t));
             // Move the hurtbox along the ground; lift only the sprite so attacks can still hit the ape.
             body.position = position;
@@ -301,7 +327,7 @@ public partial class ApeBoss
             yield return null;
         }
         EndFlight();
-        SetImage(restImage);
+        ShowLandingVisual();
     }
     private void EndFlight(bool complete = true)
     {
@@ -370,6 +396,8 @@ public partial class ApeBoss
             puddles.RemoveAll(entry => entry == null);
             puddles.Add(puddle);
         }
+        yield return Wait(jump.landingPoseDuration);
+        RestoreNormalVisual();
     }
     private bool TrySpinDestination(out Vector3 destination)
     {

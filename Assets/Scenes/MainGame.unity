@@ -166,7 +166,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &140340233
 Transform:
   m_ObjectHideFlags: 0
@@ -287,6 +287,7 @@ GameObject:
   - component: {fileID: 376006516}
   - component: {fileID: 376006515}
   - component: {fileID: 376006514}
+  - component: {fileID: 376006517}
   m_Layer: 0
   m_Name: Merchant
   m_TagString: Untagged
@@ -307,11 +308,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Merchant
   interactionRange: 1.5
-  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
+  interactionHint: "\u6309\u4E0B {Interact} \u4E92\u52D5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
   shopManager: {fileID: 0}
+  shopHint: "\u6309\u4E0B {Interact} \u4EA4\u6613"
 --- !u!212 &376006515
 SpriteRenderer:
   serializedVersion: 2
@@ -386,6 +388,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 224745835}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &376006517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 376006513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef74a9ff42cb431c9f87798d93526343, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialog
+  dialogs:
+  - id: 1
+    lines:
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u964C\u751F\u4EBA\uFF0C\u4F60\u7D42\u65BC\u9192\u4E86\u3002"
+      image: {fileID: 0}
+    - who: "\u4F60"
+      content: "\u5443\u5443\u5443\u982D\u597D\u75DB\uFF0C\u4F60\u662F\u8AB0\uFF0C\u70BA\u4EC0\u9EBC\u6211\u5728\u9019\u3002"
+      image: {fileID: 0}
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u770B\u4F86\u4F60\u4E5F\u88AB\u6D41\u653E\u5230\u9019\u5EA7\u5CF6\u5DBC\u4E0A\u4E86\u3002\n30\u5E74\u4E86\uFF0C\u6211\u7D42\u65BC\u6709\u500B\u8AAA\u8A71\u7684\u4F34\u3002"
+      image: {fileID: 0}
+    - who: "\u4F60"
+      content: "\u65E2\u7136\u90A3\u9EBC\u611B\u8AAA\u8A71\uFF0C\u4E0D\u5982\u544A\u8A34\u6211\u8981\u600E\u9EBC\u96E2\u958B\u9019\u88E1\u3002"
+      image: {fileID: 0}
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u5E74\u8F15\u4EBA\u4E0D\u8981\u5FC3\u6025\uFF0C\u6211\u4F86\u8DDF\u4F60\u8AAA\u660E\u60C5\u6CC1\u3002"
+      image: {fileID: 0}
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u9019\u5EA7\u5CF6\u6709<color=#FFB63A>\u4E09\u5927\u5DE8\u7378</color>\uFF0C\u4ED6\u5011\u4F7F\u7528\u81EA\u5DF1\u7684\u529B\u91CF\u5C01\u5370\u4E86\u50B3\u9001\u9580\u3002"
+      image: {fileID: 0}
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u4ED6\u5011\u5206\u5225\u5728<color=#77FF77>\u68EE\u6797</color>\uFF0C<color=#7777FF>\u51B0\u539F</color>\uFF0C<color=#FF7777>\u706B\u5C71</color>\u7684\u6DF1\u8655\u3002"
+      image: {fileID: 0}
+    - who: "\u4F60"
+      content: "\u65E2\u7136\u4F60\u9019\u9EBC\u6E05\u695A\uFF0C\u6211\u770B\u4F60\u624B\u908A\u6B66\u5668\u4E5F\u4E0D\u5C11\uFF0C\u600E\u9EBC\u4E0D\u81EA\u5DF1\u53BB\u6253\uFF1F"
+      image: {fileID: 0}
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u5509\uFF0C\u60F3\u7576\u5E74\u6211\u5C31\u662F\u592A\u6027\u6025\u4E86\uFF0C\u4E00\u500B\u4E0D\u614E\u88AB\u6253\u5230\u843D\u4E0B\u7D42\u8EAB\u6B98\u75BE\uFF0C\u73FE\u5728\u4E0D\u65B9\u4FBF\u79FB\u52D5\u4E86\u3002"
+      image: {fileID: 0}
+    - who: "\u4F60"
+      content: "\u6240\u4EE5\u4F60\u6253\u7B97\u8B93\u6211\u53BB\u9001\u6B7B\u55CE\uFF1F"
+      image: {fileID: 0}
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u90A3\u600E\u9EBC\u53EF\u80FD\uFF01\u4F60\u53EF\u662F\u6211\u552F\u4E00\u7684\u5E0C\u671B\u4E86\u3002"
+      image: {fileID: 0}
+    - who: "\uFF1F\uFF1F\uFF1F"
+      content: "\u9019\u6BB5\u6642\u9593\u6211\u5118\u53EF\u80FD\u7684\u8490\u96C6\u4E86\u5CF6\u4E0A\u7684\u6750\u6599\uFF0C\u505A\u51FA\u5F37\u529B\u7684\u6B66\u5668\u3002
+        \u96D6\u7136\u6211\u4E0D\u65B9\u4FBF\u4F7F\u7528\uFF0C\u4F46\u4F60\u53EF\u4EE5\u8DDF\u6211\u8CFC\u8CB7\uFF0C\u9806\u5E36\u4E00\u63D0\uFF0C\u4F60\u53EF\u4EE5\u53EB\u6211\u5546\u4EBA\u3002"
+      image: {fileID: 0}
+    - who: "\u4F60"
+      content: "\u9084\u8981\u7528\u8CB7\u7684\uFF1F"
+      image: {fileID: 0}
+    - who: "\u5546\u4EBA"
+      content: "\u5475\u5475\u5475\uFF0C\u9019\u4E9B\u6B66\u5668\u90FD\u4E0D\u662F\u767D\u64BF\u7684\u3002\n\u4F60\u4E5F\u60F3\u65E9\u9EDE\u96E2\u958B\u5427\u3002"
+      image: {fileID: 0}
+  enableMerchantDialog1OnStart: 1
+  questionMark: {fileID: 21300000, guid: 9fe7e6b146e359baeb778a630cb25dde, type: 3}
+  questionOffset: {x: 0, y: 1.7, z: 0}
+  questionScale: 1
 --- !u!66 &408632172 stripped
 CompositeCollider2D:
   m_CorrespondingSourceObject: {fileID: 1845917819350567129, guid: acca13bac22b2aea7bc7b636950913bc, type: 3}
@@ -439,6 +503,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Region
   regionType: 32
+  overrideRegions: 0
+  overridePriority: 10
+  overrideMask: 95
 --- !u!212 &637538325
 SpriteRenderer:
   serializedVersion: 2
@@ -596,11 +663,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Storage
   interactionRange: 1.5
-  interactionHint: "\u6309\u4e0b {Interact} \u4e92\u52d5"
+  interactionHint: "\u6309\u4E0B {Interact} \u4E92\u52D5"
   onInteract:
     m_PersistentCalls:
       m_Calls: []
   storageManager: {fileID: 0}
+  storageHint: "\u6309\u4E0B {Interact} \u958B\u555F\u5132\u7269\u7BB1"
 --- !u!212 &917971154
 SpriteRenderer:
   serializedVersion: 2

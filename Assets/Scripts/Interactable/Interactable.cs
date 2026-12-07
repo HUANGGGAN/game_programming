@@ -11,6 +11,8 @@ public class Interactable : MonoBehaviour
 
     private static readonly List<Interactable> activeInteractables = new List<Interactable>();
     private static Interactable selected;
+    public bool IsShowingHint => selected == this;
+    public virtual bool HandlesOwnDialog => false;
     protected Transform InteractionPlayer { get; private set; }
 
     public bool IsInRange(Transform player)
@@ -86,7 +88,8 @@ public class Interactable : MonoBehaviour
         if (GameInput.Pressed(GameBinding.Interact))
         {
             GameInput.Consume();
-            selected.TryInteract();
+            NPCDialog dialog = selected.GetComponent<NPCDialog>();
+            if (selected.HandlesOwnDialog || dialog == null || !dialog.TryOpenPending()) selected.TryInteract();
             if (selected != null)
                 selected.SetHintVisible(true);
         }

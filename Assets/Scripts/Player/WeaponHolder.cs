@@ -15,6 +15,7 @@ public class WeaponHolder : MonoBehaviour
     private Vector3 defaultLocalPosition, defaultLocalScale;
     private Vector2 playerFacingDirection = Vector2.down;
     private bool initialized, defaultFlipY;
+    private Transform meleeAnimationMirror;
     public bool IsRanged => equippedWeapon != null && equippedWeapon is not MeleeSO;
     public Vector2 AimDirection { get; private set; } = Vector2.down;
     public Vector2 AimTarget { get; private set; }
@@ -31,6 +32,15 @@ public class WeaponHolder : MonoBehaviour
         player = GetComponentInParent<Player>();
         if (weaponRenderer == null) weaponRenderer = GetComponentInChildren<SpriteRenderer>();
         if (weaponRenderer != null) defaultFlipY = weaponRenderer.flipY;
+        // Mirror outside the Animator so its existing rotation curves play in reverse on the left.
+        // Its own hierarchy and clip bindings remain unchanged.
+        Animator animator = weaponRenderer != null ? weaponRenderer.GetComponentInParent<Animator>() : null;
+        if (animator != null && animator.transform != transform && animator.transform.IsChildOf(transform))
+        {
+            meleeAnimationMirror = new GameObject("Melee Animation Mirror").transform;
+            meleeAnimationMirror.SetParent(animator.transform.parent, false);
+            animator.transform.SetParent(meleeAnimationMirror, false);
+        }
     }
     private void LateUpdate() => RefreshPose();
     public void SetMeleeSpin(float angle)
@@ -115,8 +125,12 @@ public class WeaponHolder : MonoBehaviour
                 angle = Mathf.Atan2(toTarget.y, toTarget.x) * Mathf.Rad2Deg -
                     Mathf.Asin(Mathf.Clamp(offsetY / distance, -1f, 1f)) * Mathf.Rad2Deg;
         }
-        transform.rotation = Quaternion.Euler(0f, 0f, angle + meleeSpinAngle);
-        if (weaponRenderer != null) weaponRenderer.flipY = defaultFlipY ^ left;
+        bool mirrorMelee = !IsRanged && left;
+        transform.rotation = Quaternion.Euler(0f, 0f, angle + (mirrorMelee ? -meleeSpinAngle : meleeSpinAngle));
+        if (meleeAnimationMirror != null)
+            meleeAnimationMirror.localScale = new Vector3(1f, mirrorMelee ? -1f : 1f, 1f);
+        if (weaponRenderer != null)
+            weaponRenderer.flipY = defaultFlipY ^ (left && (IsRanged || meleeAnimationMirror == null));
     }
     public Vector2 GetMuzzlePosition(WeaponSO weapon)
     {

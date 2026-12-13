@@ -7,6 +7,14 @@ using UnityEngine.UI;
 
 public class PlayerShooter2D : MonoBehaviour
 {
+    [Header("Unarmed / Insufficient MP Fallback")]
+    [SerializeField] private MeleeSO defaultMeleeWeapon;
+    private bool usingDefaultMelee;
+    private bool NeedsDefaultMelee => equippedWeapon == null ||
+        (equippedWeapon is not MeleeSO { attackType: 3 } && player != null && player.Data != null &&
+        !player.IsGodMode && (equippedWeapon is WandSO { attackMode: 4 }
+            ? player.Data.currentMP <= 0 : player.Data.currentMP < Mathf.Max(0, equippedWeapon.MPCost)));
+
     [Header("Bullet Setup")]
     [SerializeField] private Transform firePoint; // Optional offset point (e.g., gun tip)
     [SerializeField, Min(0.01f)] private float shootInterval;
@@ -104,6 +112,17 @@ public class PlayerShooter2D : MonoBehaviour
             waterBlocksAttacks = inWater;
         }
         else waterBlocksAttacks = false;
+        if (player != null && player.AttacksBlocked)
+        {
+            meleeAttack.CancelAttack();
+            meleeAttack.HideRange();
+            lazerAttack.HideImmediate();
+            isChargingAttack = false;
+            chargeStartTime = 0f;
+            if (UsesChargedInput) chargingBar?.ResetCharge();
+            if (chargePreview != null) chargePreview.gameObject.SetActive(false);
+            return;
+        }
         if (Time.timeScale == 0f || waterBlocksAttacks) return;
 
         for (int i = 0; i < attackHandlers.Count; i++)
@@ -140,6 +159,14 @@ public class PlayerShooter2D : MonoBehaviour
             return;
         }
 
+        if (NeedsDefaultMelee && defaultMeleeWeapon != null)
+        {
+            isChargingAttack = false;
+            chargingBar?.ResetCharge();
+            if (shootingEnabled && Mouse.current != null && Mouse.current.leftButton.isPressed && Time.time >= nextShotTime)
+                Shoot();
+            return;
+        }
         if (UsesChargedInput && equippedWeapon is IChargedProjectileWeapon chargedWeapon)
         {
             UpdateChargedAttackInput(chargedWeapon);
@@ -160,21 +187,43 @@ public class PlayerShooter2D : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (player != null && player.AttacksBlocked)
+        {
+            meleeAttack.CancelAttack(); meleeAttack.HideRange(); lazerAttack.HideImmediate();
+            if (chargePreview != null) chargePreview.gameObject.SetActive(false);
+            return;
+        }
+        bool showHand = defaultMeleeWeapon != null && (NeedsDefaultMelee || (usingDefaultMelee && meleeAttack.IsAttacking));
+        weaponHolder?.SetMeleeAnimationOverride(showHand);
         UpdateChargePreview();
+        if (showHand && !waterBlocksAttacks && player != null)
+        {
+            weaponHolder?.RefreshPose();
+            Vector2 handAim = weaponHolder != null ? weaponHolder.AimDirection : Vector2.right;
+            meleeAttack.UpdateRange(player.transform.position, handAim, defaultMeleeWeapon, true);
+            lazerAttack.HideImmediate();
+            return;
+        }
         if (waterBlocksAttacks)
             meleeAttack.HideRange();
         UpdateWeaponFrames();
-        bool firingLazer = !IsSpecialInputHeld && !waterBlocksAttacks && equippedWeapon is LazerSO && shootingEnabled && !isReloading && Time.timeScale > 0f &&
+        bool firingLazer = !NeedsDefaultMelee && !IsSpecialInputHeld && !waterBlocksAttacks && equippedWeapon is LazerSO && shootingEnabled && !isReloading && Time.timeScale > 0f &&
             Mouse.current != null && Mouse.current.leftButton.isPressed;
         if (!firingLazer)
             lazerAttack.Hide();
         if (Time.timeScale <= 0f)
             lazerAttack.HideImmediate();
         lazerAttack.TickVisual(Time.deltaTime);
-        if (waterBlocksAttacks || (equippedWeapon is not MeleeSO && !firingLazer))
+        if (waterBlocksAttacks || (equippedWeapon is not MeleeSO && !firingLazer && !meleeAttack.IsAttacking))
             return;
 
         weaponHolder?.RefreshPose();
+        if (usingDefaultMelee && meleeAttack.IsAttacking && player != null)
+        {
+            Vector2 handDirection = weaponHolder != null ? weaponHolder.AimDirection : Vector2.right;
+            meleeAttack.UpdateRange(player.transform.position, handDirection);
+            return;
+        }
         Transform weaponTransform = weaponHolder != null ? weaponHolder.transform : transform;
         Vector2 direction = weaponTransform.right;
         Vector2? aimPosition = null;
@@ -202,12 +251,13 @@ public class PlayerShooter2D : MonoBehaviour
             player?.FaceAttack(aimPosition ?? origin + direction);
         }
         else
-            meleeAttack.UpdateRange(equippedWeapon is MeleeSO melee && (melee.attackType == 1 || melee.attackType == 2) && player != null
+            meleeAttack.UpdateRange(usingDefaultMelee && player != null ? (Vector2)player.transform.position : equippedWeapon is MeleeSO melee && (melee.attackType == 1 || melee.attackType == 2) && player != null
                 ? (Vector2)player.transform.position : origin, direction);
     }
 
     private void OnDisable()
     {
+        weaponHolder?.SetMeleeAnimationOverride(false);
         if (chargePreview != null) chargePreview.gameObject.SetActive(false);
         CancelReload();
         nextShotTime = 0f;
@@ -519,6 +569,8 @@ public class PlayerShooter2D : MonoBehaviour
 
     private bool Shoot(float? chargeRatio = null, bool special = false)
     {
+        if (player != null && player.AttacksBlocked) return false;
+        if (!special && NeedsDefaultMelee) return TryDefaultMelee();
         if (!shootingEnabled || isReloading || Time.time < nextShotTime || waterBlocksAttacks || (regionTracker != null && regionTracker.IsInWater) ||
             Mouse.current == null || inventoryUIController == null || equippedWeapon == null)
             return false;
@@ -573,6 +625,7 @@ public class PlayerShooter2D : MonoBehaviour
             shootDirection = aim.sqrMagnitude > Mathf.Epsilon ? aim.normalized : (Vector2)weaponTransform.right;
         }
 
+        usingDefaultMelee = false;
         meleeAttack.SetWeaponHolder(weaponHolder);
         MeleeSO meleeWeapon = equippedWeapon as MeleeSO;
         bool countsAsAttack = true;
@@ -623,6 +676,40 @@ public class PlayerShooter2D : MonoBehaviour
 
         if (shouldConsumeAmmo)
             RefreshWeaponAmmoTexts();
+        return true;
+    }
+
+    private bool TryDefaultMelee()
+    {
+        if ((player != null && player.AttacksBlocked) || defaultMeleeWeapon == null || !shootingEnabled || isReloading || Time.time < nextShotTime ||
+            waterBlocksAttacks || Time.timeScale <= 0f || Mouse.current == null || player == null || player.IsDying ||
+            (regionTracker != null && regionTracker.IsInWater)) return false;
+        if (mainCamera == null) mainCamera = Camera.main;
+        if (mainCamera == null) return false;
+        Vector2 screen = Mouse.current.position.ReadValue();
+        Vector2 target = mainCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, Mathf.Abs(mainCamera.transform.position.z)));
+        Vector2 origin = player.transform.position;
+        Vector2 direction = target - origin;
+        if (direction.sqrMagnitude <= Mathf.Epsilon) direction = Vector2.right;
+        weaponHolder?.SetMeleeAnimationOverride(true);
+        player.FaceAttack(target);
+        weaponHolder?.RefreshPose();
+        meleeAttack.SetWeaponHolder(weaponHolder);
+        // Hands have no equipment/ammo/MP cost and never replace the held weapon's sprite.
+        if (!meleeAttack.TryPerform(defaultMeleeWeapon, origin, direction.normalized, () => true, target, player)) return false;
+        usingDefaultMelee = true;
+        lazerAttack.HideImmediate();
+        player.NotifyAttack();
+        nextShotTime = Time.time + Mathf.Max(0.01f, defaultMeleeWeapon.shootInterval);
+        if (animator != null)
+        {
+            switch (defaultMeleeWeapon.attackAnimation)
+            {
+                case MeleeAttackAnimation.SwingAttack: animator.SetTrigger("Swing"); break;
+                case MeleeAttackAnimation.PokeAttack: animator.SetTrigger("Poke"); break;
+                case MeleeAttackAnimation.SpinAttack: animator.SetTrigger("Spin"); break;
+            }
+        }
         return true;
     }
 

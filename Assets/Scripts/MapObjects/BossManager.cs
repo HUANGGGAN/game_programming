@@ -13,6 +13,26 @@ public class BossManager : MonoBehaviour
     public string SaveID => saveID;
     private MapObjectLoadManager progressManager;
     private bool bossDefeated;
+    public event System.Action RoomVictory;
+    [Header("Room Mode - Coin Rewards")]
+    [SerializeField, Min(0)] private int firstVictoryCoins = 100;
+    [SerializeField, Min(0)] private int repeatVictoryCoins = 25;
+    private bool repeatingRoomBoss;
+    public void SetRoomTriggerEnabled(bool available)
+    {
+        if (bossTrigger != null) bossTrigger.enabled = available;
+        if (banana != null) banana.SetAvailable(available);
+    }
+    public void PrepareRoomAttempt(bool defeatedBefore)
+    {
+        repeatingRoomBoss = defeatedBefore;
+        bossDefeated = false;
+        state = EncounterState.Sleeping;
+        if (treeBoss != null) treeBoss.SetDeathMoney(defeatedBefore ? repeatVictoryCoins : firstVictoryCoins);
+        if (apeBoss != null) apeBoss.SetDeathMoney(defeatedBefore ? repeatVictoryCoins : firstVictoryCoins);
+        if (bossTrigger != null) bossTrigger.enabled = true;
+        if (banana != null) { banana.gameObject.SetActive(true); banana.SetAvailable(true); }
+    }
 
     public void RestoreMapState(MapObjectLoadManager manager)
     {
@@ -58,6 +78,7 @@ public class BossManager : MonoBehaviour
     private void SetTreasuresVisible(bool visible)
     {
         MigrateTreasure();
+        if (RoomModeManager.IsRoomMode && repeatingRoomBoss && visible) return;
         foreach (GameObject item in treasures)
             MapObjectLoadManager.SetTreasureVisible(item, visible);
     }
@@ -210,6 +231,9 @@ public class BossManager : MonoBehaviour
 
     public void ActivateEncounter()
     {
+        if (RoomModeManager.IsRoomMode && (RoomModeManager.Instance == null ||
+            RoomModeManager.Instance.CurrentRoom == null || RoomModeManager.Instance.CurrentRoom.bossManager != this ||
+            RoomModeManager.Instance.CurrentRoom.State != RoomState.Active)) return;
         if (bossDefeated || !isActiveAndEnabled || state != EncounterState.Sleeping || brain == null || playerCamera == null) return;
         ResolveBossPanel();
         encounterPlayer = FindFirstObjectByType<Player>();
@@ -541,6 +565,7 @@ public class BossManager : MonoBehaviour
         if (sealDoor != null) sealDoor.SetActive(false);
         if (IsApe) SetTreasuresVisible(true);
         encounterRoutine = null;
+        if (RoomModeManager.IsRoomMode) RoomVictory?.Invoke();
     }
 
     private IEnumerator RestoreAfterBlend()

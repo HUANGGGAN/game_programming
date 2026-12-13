@@ -21,7 +21,7 @@ MonoBehaviour:
     level: 1
   resistances: 
   weaknesses: 
-  enemy_point: 2.4
+  enemy_point: 2.5
   enemy_difficulty: 2
   money: 7
   itemDrops:
@@ -58,6 +58,6 @@ MonoBehaviour:
   attackInterval: 0.6
   attackDuration: 0.15
   attackAttributes: 
-  speed: 3.5
-  HP: 40
+  speed: 3.2
+  HP: 35
   knockbackResistance: 0

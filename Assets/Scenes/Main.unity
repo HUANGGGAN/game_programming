@@ -20106,13 +20106,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3088121ebf7032c1b5d56f4ae4bf9f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooter2D
+  defaultMeleeWeapon: {fileID: 11400000, guid: 8c9d29bf1ffe5caafa304bdd5a606c8f, type: 2}
   firePoint: {fileID: 760470565}
   shootInterval: 0
   inventoryUIController: {fileID: 1420099678}
   reloadStatusText: {fileID: 958166355}
   chargingBar: {fileID: 138584246}
   animator: {fileID: 805932435}
-  specialAttackManager: {fileID: 0}
+  specialAttackManager: {fileID: 1644288040}
   weaponAmmoTexts:
   - {fileID: 220646944}
   - {fileID: 842622928}
@@ -25981,6 +25982,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9f2ed2b39aac92756b60a76dc481cbbc, type: 2}
   - {fileID: 11400000, guid: b6807a8434a9b8fa2963dd9b553d834a, type: 2}
   - {fileID: 11400000, guid: da0b868bbf9ec47c78d379c9d494e156, type: 2}
+  roomSellingObjects:
+  - {fileID: 11400000, guid: b6807a8434a9b8fa2963dd9b553d834a, type: 2}
   itemDatabase: {fileID: 11400000, guid: a83a5178793f782e88c74cbe25050a34, type: 2}
   inventoryUIController: {fileID: 1420099678}
   shopPanel: {fileID: 281743290}
@@ -30674,7 +30677,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d9e60baa89540caa9d162293f56cf0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageManager
-  storageData: {fileID: 11400000, guid: 19cb84614ae01a9e090efbaf8174ed99, type: 2}
+  storageData: {fileID: 11400000, guid: a91f6123c561dcaa5afb1cac7344a0b7, type: 2}
   inventoryUI: {fileID: 1420099678}
   storagePanel: {fileID: 457068157}
   slotPrefab: {fileID: 6215562659885035283, guid: 7f4083711845bc85bbc2495487efd26d, type: 3}

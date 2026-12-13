@@ -16,6 +16,7 @@ MonoBehaviour:
   itemID: 0
   rarity: 4
   icon: {fileID: -8120137645124844203, guid: 81570547720791da5ab6815d666b9d97, type: 3}
+  weaponHolderIcon: {fileID: 0}
   maxStackSize: 1
   tag: 4
   description: 
@@ -23,7 +24,7 @@ MonoBehaviour:
   maxPiece: 0
   specialAttackID: 1
   shootInterval: 0.7
-  MPCost: 3
+  MPCost: 2
   consumeAmmo: 0
   hasLimitedAmmo: 0
   firePointOffset: {x: 0.5, y: 0.1}
@@ -33,7 +34,7 @@ MonoBehaviour:
   attackCount: 1
   attackRange: 2.6
   attackAngle: 120
-  attackDamage: 28
+  attackDamage: 15
   attackDuration: 0.1
   knockbackForce: 6
   critRate: 0.2

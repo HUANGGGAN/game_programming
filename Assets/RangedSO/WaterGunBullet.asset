@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BulletSO
   bulletId: 0
   bulletSprite: {fileID: -3427126441530014940, guid: dd724e59f370685f8a495b28ef69a6e7, type: 3}
+  preserveAngle: 0
   ParticleID: 3
   tint: {r: 1, g: 1, b: 1, a: 1}
   spinningSpeed: 0
@@ -24,8 +25,9 @@ MonoBehaviour:
   isPiercing: 0
   bulletMode: 0
   isExplosive: 1
+  explosionParticleId: 0
   explosionRadius: 2
-  knockbackForce: 1
+  knockbackForce: 1.2
   explosiveDamage: 4
   critRate: 0
   critMul: 3

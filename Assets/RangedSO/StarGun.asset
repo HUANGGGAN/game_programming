@@ -16,13 +16,15 @@ MonoBehaviour:
   itemID: 0
   rarity: 5
   icon: {fileID: 2583222161152059464, guid: f091614d457ed764f84dd792a4298854, type: 3}
+  weaponHolderIcon: {fileID: 0}
   maxStackSize: 1
   tag: 1
-  description: Have fun with this gun~
+  description: 
   minPiece: 0
   maxPiece: 0
+  specialAttackID: 0
   shootInterval: 0.1
-  MPCost: 2
+  MPCost: 1
   consumeAmmo: 0
   hasLimitedAmmo: 0
   firePointOffset: {x: 0.5, y: 0.1}

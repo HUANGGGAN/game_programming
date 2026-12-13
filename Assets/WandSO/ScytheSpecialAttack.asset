@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: ScytheSpecialAttack
   m_EditorClassIdentifier: Assembly-CSharp::ScytheSpecialAttackSO
   countsAsAttack: 1
-  kill_count_needed: 7
+  kill_count_needed: 5
   bulletPrefab: {fileID: 6848054262133403301, guid: 2168070d54df1983fac90797fa965505, type: 3}

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public enum SceneMenuAction { MainGame, Tutorial, StartingMenu, Resume }
+public enum SceneMenuAction { MainGame, Tutorial, StartingMenu, Resume, RoomMode, ResumeRoom }
 
 [RequireComponent(typeof(Button))]
 [DisallowMultipleComponent]
@@ -20,13 +20,14 @@ public class SceneMenuButton : MonoBehaviour
 
     private void Update()
     {
-        if (action == SceneMenuAction.Resume) RefreshVisibility();
+        if (action == SceneMenuAction.Resume || action == SceneMenuAction.ResumeRoom) RefreshVisibility();
     }
 
     private void RefreshVisibility()
     {
-        if (action == SceneMenuAction.Resume)
-            gameObject.SetActive(SceneLoader.Instance != null && SceneLoader.Instance.HasSavedGame);
+        if (action == SceneMenuAction.Resume || action == SceneMenuAction.ResumeRoom)
+            gameObject.SetActive(SceneLoader.Instance != null && (action == SceneMenuAction.ResumeRoom
+                ? SceneLoader.Instance.HasSavedRoom : SceneLoader.Instance.HasSavedGame));
     }
 
     public void Activate()
@@ -40,6 +41,8 @@ public class SceneMenuButton : MonoBehaviour
         }
         switch (action)
         {
+            case SceneMenuAction.RoomMode: loader.StartRoomGame(); break;
+            case SceneMenuAction.ResumeRoom: loader.ResumeRoomGame(); break;
             case SceneMenuAction.MainGame: loader.StartGame(); break;
             case SceneMenuAction.Tutorial: loader.StartTutorial(); break;
             case SceneMenuAction.StartingMenu: loader.ReturnToMenu(); break;

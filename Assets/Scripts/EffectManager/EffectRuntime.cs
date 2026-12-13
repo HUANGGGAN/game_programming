@@ -218,6 +218,15 @@ public static class EffectRuntime
         return changed;
     }
 
+    public static bool BlocksAttacks(IReadOnlyList<ActiveEffect> effects)
+    {
+        if (effects == null) return false;
+        foreach (ActiveEffect effect in effects)
+            if (effect != null && effect.remainTime > 0f && effect.level > 0 &&
+                (effect.effectID == Faint || (effect.effectID == Freeze && effect.level >= 4))) return true;
+        return false;
+    }
+
     public static float GetMovementMultiplier(IReadOnlyList<ActiveEffect> activeEffects)
     {
         int freezeLevel = 0;

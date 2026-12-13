@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum GameplayLevel { MainGame, Tutorial }
+public enum GameplayLevel { MainGame, Tutorial, Room }
 
 /// <summary>Owns all access to level-specific player, inventory, and decomposition assets.</summary>
 public sealed class GameDataManager : MonoBehaviour
@@ -16,6 +16,8 @@ public sealed class GameDataManager : MonoBehaviour
     }
     [SerializeField] private LevelData mainGame = new LevelData();
     [SerializeField] private LevelData tutorial = new LevelData();
+    [SerializeField] private LevelData roomMode = new LevelData();
+    private LevelData roomRuntime;
     // Inspector assets are templates; a session only writes to these runtime copies.
     private LevelData mainGameRuntime;
     private LevelData tutorialRuntime;
@@ -50,10 +52,62 @@ public sealed class GameDataManager : MonoBehaviour
     }
     private void Awake()
     {
-        if (instance != null && instance != this) { Destroy(this); return; }
+        if (instance != null && instance != this)
+        {
+            instance.AdoptMissingProfiles(this);
+            Destroy(this);
+            return;
+        }
         instance = this;
         if (transform.root.gameObject.scene.name != "DontDestroyOnLoad")
             DontDestroyOnLoad(transform.root.gameObject);
+    }
+
+    public void RegisterConfiguredProfiles()
+    {
+        GameDataManager owner = Instance;
+        if (owner != null && owner != this) owner.AdoptMissingProfiles(this);
+    }
+
+    private void AdoptMissingProfiles(GameDataManager configured)
+    {
+        AdoptProfile(ref mainGame, configured.mainGame, ref mainGameRuntime);
+        AdoptProfile(ref tutorial, configured.tutorial, ref tutorialRuntime);
+        AdoptProfile(ref roomMode, configured.roomMode, ref roomRuntime);
+    }
+
+    private void AdoptProfile(ref LevelData profile, LevelData configured, ref LevelData runtime)
+    {
+        if (configured == null) return;
+        if (profile == null) profile = new LevelData();
+        bool playerChanged = profile.player == null && configured.player != null;
+        bool inventoryChanged = profile.inventory == null && configured.inventory != null;
+        bool decompositionChanged = profile.decomposition == null && configured.decomposition != null;
+        if (playerChanged) profile.player = configured.player;
+        if (inventoryChanged) profile.inventory = configured.inventory;
+        if (decompositionChanged) profile.decomposition = configured.decomposition;
+        if (runtime == null) return;
+        // Replace only data originally created from missing templates; retain valid saved data.
+        if (playerChanged)
+        {
+            bool wasBound = boundPlayer == runtime.player;
+            if (wasBound) boundPlayer.OnMoneyChanged -= RaiseMoney;
+            if (runtime.player != null) Destroy(runtime.player);
+            runtime.player = RuntimeCopy(profile.player);
+            runtime.player.Reset(profile.player);
+            if (wasBound) { boundPlayer = runtime.player; boundPlayer.OnMoneyChanged += RaiseMoney; }
+        }
+        if (inventoryChanged)
+        {
+            if (runtime.inventory != null) { runtime.inventory.BindItemAcquisition(null); Destroy(runtime.inventory); }
+            runtime.inventory = RuntimeCopy(profile.inventory);
+        }
+        if (decompositionChanged)
+        {
+            if (runtime.decomposition != null) Destroy(runtime.decomposition);
+            runtime.decomposition = RuntimeCopy(profile.decomposition);
+        }
+        if (playerChanged || inventoryChanged) runtime.inventory.BindItemAcquisition(runtime.player.RegisterItem);
     }
     private LevelData Active
     {
@@ -76,18 +130,41 @@ public sealed class GameDataManager : MonoBehaviour
         boundPlayer.OnMoneyChanged += RaiseMoney;
         if (newGame)
         {
-            if (level == GameplayLevel.MainGame) MapObjectLoadManager.Instance?.ClearProgress();
-            data.player.Reset();
+            if (level == GameplayLevel.Room) RoomModeManager.NewRun();
+            if (level == GameplayLevel.MainGame || level == GameplayLevel.Room) MapObjectLoadManager.Instance?.ClearProgress();
+            LevelData template = level == GameplayLevel.Room ? roomMode :
+                level == GameplayLevel.MainGame ? mainGame : tutorial;
+            data.player.Reset(template != null ? template.player : null);
             data.inventory.Clear();
             data.decomposition.Clear();
         }
         data.inventory.BindItemAcquisition(data.player.RegisterItem);
         RaiseMoney();
+        LogPlayerDataInitialization();
+    }
+
+    [ContextMenu("Log Player Data Initialization")]
+    public void LogPlayerDataInitialization()
+    {
+        LevelData template = ActiveLevel == GameplayLevel.Room ? roomMode :
+            ActiveLevel == GameplayLevel.MainGame ? mainGame : tutorial;
+        LevelData runtime = ActiveLevel == GameplayLevel.Room ? roomRuntime :
+            ActiveLevel == GameplayLevel.MainGame ? mainGameRuntime : tutorialRuntime;
+        PlayerData source = template != null ? template.player : null;
+        PlayerData actual = runtime != null ? runtime.player : null;
+        string sourceInfo = source != null
+            ? $"{source.name}, initial HP={source.initialMaxHealth}, initial MP={source.initialMaxMP}"
+            : "UNASSIGNED (using defaults)";
+        string runtimeInfo = actual != null
+            ? $"HP={actual.currentHealth}/{actual.maxHealth}, MP={actual.currentMP}/{actual.maxMP}"
+            : "not created";
+        Debug.Log($"[GameDataManager] Mode={ActiveLevel}; Template: {sourceInfo}; Runtime: {runtimeInfo}", this);
     }
     private LevelData GetRuntimeData(GameplayLevel level)
     {
         if (level == GameplayLevel.MainGame)
             return mainGameRuntime ??= CreateRuntimeData(mainGame);
+        if (level == GameplayLevel.Room) return roomRuntime ??= CreateRuntimeData(roomMode);
         return tutorialRuntime ??= CreateRuntimeData(tutorial);
     }
 
@@ -117,6 +194,7 @@ public sealed class GameDataManager : MonoBehaviour
         boundPlayer = null;
         ReleaseRuntimeData(mainGameRuntime);
         ReleaseRuntimeData(tutorialRuntime);
+        ReleaseRuntimeData(roomRuntime);
         mainGameRuntime = tutorialRuntime = null;
         moneyChanged = null;
         if (instance == this) instance = null;

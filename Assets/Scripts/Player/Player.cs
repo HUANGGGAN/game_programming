@@ -49,6 +49,7 @@ public class Player : MonoBehaviour, IEffectSource
     [SerializeField] private Vector2 treeBossArenaPosition = new Vector2(-135f, 14.5f);
     [SerializeField] private Vector2 apeBossArenaPosition = new Vector2(110f, -120f);
     public bool IsDying { get; private set; }
+    public bool AttacksBlocked => EffectRuntime.BlocksAttacks(activeEffects);
     public bool IsGodMode { get; private set; }
     public event System.Action Died;
     public event System.Action TeleportedHome;
@@ -245,11 +246,11 @@ public class Player : MonoBehaviour, IEffectSource
         }
         if (GameInput.Pressed(GameBinding.AddCoin))
             addMoney(100);
-        if (GameInput.Pressed(GameBinding.Teleport))
+        if (!RoomModeManager.IsRoomMode && GameInput.Pressed(GameBinding.Teleport))
             TeleportTo(initialPosition);
-        else if (regionTracker != null && regionTracker.IsInRegion(RegionType.Home) && GameInput.Pressed(GameBinding.TeleportTreeBoss))
+        else if (!RoomModeManager.IsRoomMode && regionTracker != null && regionTracker.IsInRegion(RegionType.Home) && GameInput.Pressed(GameBinding.TeleportTreeBoss))
             TeleportTo(new Vector3(treeBossArenaPosition.x, treeBossArenaPosition.y, transform.position.z));
-        else if (regionTracker != null && regionTracker.IsInRegion(RegionType.Home) && GameInput.Pressed(GameBinding.TeleportApeBoss))
+        else if (!RoomModeManager.IsRoomMode && regionTracker != null && regionTracker.IsInRegion(RegionType.Home) && GameInput.Pressed(GameBinding.TeleportApeBoss))
             TeleportTo(new Vector3(apeBossArenaPosition.x, apeBossArenaPosition.y, transform.position.z));
         Interactable.UpdateInteraction(transform);
         regionTracker?.RefreshRegions();
@@ -413,7 +414,17 @@ public class Player : MonoBehaviour, IEffectSource
         if (IsDying) return;
         IsDying = true;
         droppedDeathLoot = false;
-        if (GameOptions.DeathPenalty) DropDeathLoot();
+        if (GameOptions.DeathPenalty)
+        {
+            if (RoomModeManager.Instance != null && RoomModeManager.Instance.IsActiveEncounter)
+            {
+                GameDataManager.Instance.Inventory.ExtractDeathDrops();
+                playerData.SetMoney(0);
+                FindFirstObjectByType<InventoryUIController>(FindObjectsInactive.Include)?.RefreshUI();
+            }
+            else DropDeathLoot();
+        }
+        RoomModeManager.Instance?.OnPlayerDeath();
         movementLocks.Clear();
         RestoreMovementConstraints();
         Died?.Invoke();

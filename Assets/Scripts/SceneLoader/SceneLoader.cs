@@ -39,6 +39,9 @@ public class SceneLoader : MonoBehaviour
     [Header("Map Chunk Streaming")]
     [SerializeField] private bool streamMapChunks = true;
     private MapChunkStreamer chunkStreamer;
+    [SerializeField] private string[] roomModeScenes = { "MainGame", "RoomMode" };
+    private bool roomSaved;
+    public bool HasSavedRoom => roomSaved;
     private bool gameStarted;
     private bool sceneLoadFailed;
 
@@ -63,6 +66,8 @@ public class SceneLoader : MonoBehaviour
         if (gameObject.scene.name != "DontDestroyOnLoad") DontDestroyOnLoad(gameObject);
         chunkStreamer = GetComponent<MapChunkStreamer>();
         if (chunkStreamer == null) chunkStreamer = gameObject.AddComponent<MapChunkStreamer>();
+        // A player in another loaded scene may have created an unconfigured fallback first.
+        GetComponent<GameDataManager>()?.RegisterConfiguredProfiles();
         _ = GameDataManager.Instance;
         if (MapObjectLoadManager.Instance == null && GetComponent<MapObjectLoadManager>() == null)
             gameObject.AddComponent<MapObjectLoadManager>();
@@ -73,6 +78,20 @@ public class SceneLoader : MonoBehaviour
     }
 
     public void StartGame() => StartLevel(mainGameScenes, true);
+    public void StartRoomGame() => StartRoomLevel(false);
+    public void ResumeRoomGame() => StartRoomLevel(true);
+    private void StartRoomLevel(bool resume)
+    {
+        if (IsLoading || gameStarted || (resume && !roomSaved)) return;
+        var scenes = new List<string> { mainScene };
+        scenes.AddRange(roomModeScenes);
+        if (!ValidateScenes(scenes)) return;
+        IsResuming = resume;
+        GameDataManager.Instance.SelectLevel(GameplayLevel.Room, !resume);
+        if (!resume) roomSaved = false;
+        Tutorial.ClearPendingRequests();
+        StartCoroutine(LoadGame(scenes, false));
+    }
     public void StartTutorial() => StartLevel(tutorialScenes, false);
 
     private void StartLevel(string[] levelScenes, bool loadMap)
@@ -113,7 +132,9 @@ public class SceneLoader : MonoBehaviour
     private void CaptureRun()
     {
         Player player = FindFirstObjectByType<Player>(FindObjectsInactive.Include);
+        RoomModeManager.Instance?.CancelAttempt();
         if (player != null) player.CancelEncounterForMenu();
+        if (GameDataManager.Instance.ActiveLevel == GameplayLevel.Room) roomSaved = player != null;
         // The persistent manager retains both profiles. Tutorial visits never overwrite the main-game save.
         if (GameDataManager.Instance.ActiveLevel == GameplayLevel.MainGame) gameplaySave.isSaved = player != null;
     }
@@ -181,7 +202,7 @@ public class SceneLoader : MonoBehaviour
         }
         Scene main = SceneManager.GetSceneByName(System.IO.Path.GetFileNameWithoutExtension(scenes[0]));
         if (main.IsValid() && main.isLoaded) SceneManager.SetActiveScene(main);
-        if (!returningToMenu && streamMapChunks && GameDataManager.Instance.ActiveLevel == GameplayLevel.MainGame)
+        if (!returningToMenu && streamMapChunks && GameDataManager.Instance.ActiveLevel != GameplayLevel.Tutorial)
         {
             yield return chunkStreamer.WarmUp();
             if (chunkStreamer.Error != null) { sceneLoadFailed = true; FinishFailedLoad(); yield break; }
@@ -228,12 +249,12 @@ public class SceneLoader : MonoBehaviour
         }
     }
 
-    public void BeginChunkTransition()
+    public void BeginChunkTransition(bool showPanel = true)
     {
         if (IsLoading) return;
         displayedProgress = targetProgress = 0f;
         if (progressBar != null) progressBar.SetProgress(0f);
-        if (loadingPanel != null) loadingPanel.SetActive(true);
+        if (loadingPanel != null) loadingPanel.SetActive(showPanel);
         SetLoading(true);
         SetProgress(0f, "正在載入地圖……");
     }

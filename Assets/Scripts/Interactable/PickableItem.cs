@@ -57,6 +57,12 @@ public class PickableItem : Interactable
         SetItem(itemData);
     }
 
+    public void SetItem(ItemSO itemData, int itemCount, int itemAmmoCount)
+    {
+        ammoCount = Mathf.Max(0, itemAmmoCount);
+        SetItem(itemData, itemCount);
+    }
+
     private void UpdateItemSprite()
     {
         if (itemSpriteRenderer != null &&

@@ -38,6 +38,8 @@ public sealed class MapChunkStreamer : MonoBehaviour
     private Rect retention;
     private Vector2 lastPosition;
     private bool teleport;
+    private Vector2? destinationFocus;
+    private Bounds? destinationRoomBounds;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => Instance = null;
@@ -79,6 +81,46 @@ public sealed class MapChunkStreamer : MonoBehaviour
         teleport = false;
         if (Error == null && IsRunning) worker = StartCoroutine(Stream());
     }
+    public IEnumerator PrepareDestination(Vector2 position, bool retainSource = false, Bounds? roomBounds = null)
+    {
+        yield return StopStreaming();
+        Error = null;
+        loaded.Clear();
+        for (int row = 0; row < rows; row++)
+            for (int col = 0; col < columns; col++)
+            {
+                var cell = new Vector2Int(col, row);
+                if (SceneManager.GetSceneByPath(ScenePath(cell)).isLoaded) loaded.Add(cell);
+            }
+        destinationFocus = position;
+        destinationRoomBounds = roomBounds;
+        teleport = true;
+        IsRunning = true;
+        while (IsRunning)
+        {
+            Plan();
+            if (Error != null || AllRequiredLoaded()) break;
+            if (!retainSource) yield return WorkOnce();
+            else
+            {
+                // Portal preloading deliberately retains source terrain until arrival.
+                // The temporary union can exceed the normal resident-chunk budget.
+                Vector2Int? next = null;
+                foreach (Vector2Int cell in required)
+                    if (!loaded.Contains(cell)) { next = cell; break; }
+                if (!next.HasValue) break;
+                operationBusy = true;
+                AsyncOperation load = BeginLoad(ScenePath(next.Value));
+                if (load != null) { yield return load; loaded.Add(next.Value); }
+                operationBusy = false;
+                if (Error != null) break;
+            }
+        }
+        destinationFocus = null;
+        destinationRoomBounds = null;
+        if (!retainSource) IsRunning = false;
+    }
+
     public IEnumerator StopStreaming()
     {
         IsRunning = false;
@@ -136,17 +178,17 @@ public sealed class MapChunkStreamer : MonoBehaviour
     private void Plan()
     {
         required.Clear(); desired.Clear(); candidates.Clear();
-        Vector2 position = player.transform.position;
+        Vector2 position = destinationFocus ?? (Vector2)player.transform.position;
         Vector2 center = view != null ? (Vector2)view.transform.position : position;
         if (teleport || Vector2.Distance(center, position) > chunkSize) center = position;
         float halfHeight = view != null && view.orthographic ? view.orthographicSize : 10f;
         float halfWidth = halfHeight * (view != null ? view.aspect : 1.8f);
         Rect visible = new Rect(center - new Vector2(halfWidth, halfHeight), new Vector2(halfWidth * 2f, halfHeight * 2f));
         visible = Expand(visible, visibleMargin);
-        Bounds playerBounds = PlayerBounds();
+        Bounds playerBounds = destinationFocus.HasValue ? new Bounds((Vector3)position, Vector3.one) : PlayerBounds();
         visible = Union(visible, Expand(new Rect((Vector2)playerBounds.min, (Vector2)playerBounds.size), 0.5f));
         retention = Expand(visible, unloadMargin);
-        Vector2 lead = body != null ? body.linearVelocity * preloadSeconds : Vector2.zero;
+        Vector2 lead = !destinationFocus.HasValue && body != null ? body.linearVelocity * preloadSeconds : Vector2.zero;
         Rect ahead = visible; ahead.position += lead;
         Rect preload = Union(visible, ahead);
         for (int row = 0; row < rows; row++)
@@ -154,7 +196,11 @@ public sealed class MapChunkStreamer : MonoBehaviour
             {
                 var cell = new Vector2Int(col, row);
                 Rect bounds = CellRect(cell);
-                if (bounds.Overlaps(visible)) required.Add(cell);
+                RoomController room = RoomModeManager.Instance != null ? RoomModeManager.Instance.CurrentRoom : null;
+                Bounds? requiredRoom = destinationFocus.HasValue ? destinationRoomBounds : room != null && room.spawnArea != null ? room.spawnArea.bounds : (Bounds?)null;
+                bool roomNeeded = RoomModeManager.IsRoomMode && requiredRoom.HasValue &&
+                    bounds.Overlaps(new Rect((Vector2)requiredRoom.Value.min, (Vector2)requiredRoom.Value.size));
+                if (roomNeeded || bounds.Overlaps(visible)) required.Add(cell);
                 else if (bounds.Overlaps(preload)) candidates.Add(cell);
             }
         if (!WorldRect.Contains(position)) { Fail("Player is outside the configured streaming grid. Check Top Left and Chunk Size."); return; }

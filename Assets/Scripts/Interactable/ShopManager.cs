@@ -12,6 +12,7 @@ public class ShopManager : MonoBehaviour
     private SellingObjectSO[] SellingObjects;
     [SerializeField, Tooltip("Offers available in Tutorial. An empty list means no tutorial offers.")]
     private SellingObjectSO[] tutorialSellingObjects;
+    [SerializeField] private SellingObjectSO[] roomSellingObjects;
     private GameDataManager.InventoryAPI inventoryData => GameDataManager.Instance?.Inventory;
     private GameDataManager.PlayerAPI playerData => GameDataManager.Instance?.Player;
     [SerializeField] private ItemDatabaseSO itemDatabase;
@@ -92,7 +93,7 @@ public class ShopManager : MonoBehaviour
             closeButton.onClick.AddListener(Close);
         GameDataManager gameData = GameDataManager.Instance;
         SellingObjectSO[] levelOffers = gameData != null && gameData.ActiveLevel == GameplayLevel.Tutorial
-            ? tutorialSellingObjects : SellingObjects;
+            ? tutorialSellingObjects : gameData != null && gameData.ActiveLevel == GameplayLevel.Room ? roomSellingObjects : SellingObjects;
         if (buttonSlotGrid != null && buttonPrefab != null && levelOffers != null)
         {
             foreach (SellingObjectSO offer in levelOffers)

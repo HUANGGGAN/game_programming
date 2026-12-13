@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caccda9d4b4d402bafff9aee930c127c, type: 3}
+  m_Name: FullStorage
+  m_EditorClassIdentifier: Assembly-CSharp::StorageSO
+  slots:
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 11400000, guid: 698988ad1135bdd91a9c8b7fdf0693b6, type: 2}
+    count: 504
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 11400000, guid: 5866e0b260acfc8e0a2a0533005006cb, type: 2}
+    count: 106
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 11400000, guid: ba18b6115c2aea237b7a4198d3afd7f3, type: 2}
+    count: 1
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 11400000, guid: d6ea3a4312081f1b386018b6e68f22df, type: 2}
+    count: 12
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 11400000, guid: 296685651f25499c6a57d0f93c3afd14, type: 2}
+    count: 1
+    ammoCount: 0
+    attackModeIndex: 0
+  - item: {fileID: 11400000, guid: 90ccee6ea9a893b4089e2f653402a3db, type: 2}
+    count: 1
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 11400000, guid: ca375aa7e28c8337ca8c036068d7b71b, type: 2}
+    count: 1
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1
+  - item: {fileID: 0}
+    count: 0
+    ammoCount: 0
+    attackModeIndex: -1

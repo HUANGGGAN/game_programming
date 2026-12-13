@@ -21,6 +21,7 @@ public partial class TreeBoss : EnemyChase
     [Header("Death Presentation")]
     [SerializeField, Min(0)] private int deathMoney = 100;
     protected override bool GrantDeathRewards => false;
+    public void SetDeathMoney(int amount) => deathMoney = Mathf.Max(0, amount);
     [SerializeField, Min(0f)] private float deathFadeDuration = 2f;
     [SerializeField, Min(0f)] private float deathShakeAmount = 0.15f;
     private SpriteRenderer[] visuals;
@@ -58,7 +59,7 @@ public partial class TreeBoss : EnemyChase
     protected override void Update()
     {
         base.Update();
-        if (combatEnabled && !IsDead && Time.deltaTime > 0f) TickSkills(Time.deltaTime);
+        if (combatEnabled && !IsDead && !AttacksBlocked && Time.deltaTime > 0f) TickSkills(Time.deltaTime);
     }
 
     protected override void OnDisable()

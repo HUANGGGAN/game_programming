@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1cbad9fb8d0f4375a96a4909c2d2b856, type: 3}
-  m_Name: PlayerInventoryData
+  m_Name: FreePlayerInventoryData
   m_EditorClassIdentifier: Assembly-CSharp::InventorySO
   slots:
   - item: {fileID: 0}

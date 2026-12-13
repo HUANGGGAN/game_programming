@@ -16,6 +16,7 @@ MonoBehaviour:
   itemID: 0
   rarity: 4
   icon: {fileID: -7243430734322799159, guid: 3532304b971d19bf1a67168aa227306a, type: 3}
+  weaponHolderIcon: {fileID: 0}
   maxStackSize: 1
   tag: 1
   description: "\u6D88\u8017\u81EA\u8EAB\u8840\u91CF\u9032\u884C\u653B\u64CA\uFF0C\u9054\u5230\u4E00\u5B9A\u64CA\u6BBA\u6578\u91CF\u53EF\u6309\u53F3\u9375\u91CB\u653E\u5B50\u5F48\n\u5B50\u5F48\u6703\u64CA\u6BBA\u8DEF\u5F91\u4E0A\u4E00\u5207\u602A\u7269\uFF0C\u5C0Dboss\u50C5\u6703\u9020\u6210\u50B7\u5BB3"
@@ -33,7 +34,7 @@ MonoBehaviour:
   attackCount: 1
   attackRange: 2.8
   attackAngle: 110
-  attackDamage: 29
+  attackDamage: 14
   attackDuration: 0.1
   knockbackForce: 1
   critRate: 0.05

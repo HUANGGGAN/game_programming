@@ -13,6 +13,7 @@ public partial class ApeBoss : EnemyChase
     [Header("Death Rewards and Presentation")]
     [SerializeField, Min(0)] private int deathMoney = 100;
     protected override bool GrantDeathRewards => false;
+    public void SetDeathMoney(int amount) => deathMoney = Mathf.Max(0, amount);
     [SerializeField, Min(0f)] private float deathFadeDuration = 2f;
     [SerializeField, Min(0f)] private float deathShakeAmount = 0.15f;
     protected override EnemySO EnemyData => null;
@@ -29,6 +30,7 @@ public partial class ApeBoss : EnemyChase
     public bool IsDead { get; private set; }
     public event Action Died;
     private bool combatEnabled;
+    private bool effectInterrupted;
     private int enteredStage = 1;
     private SpriteRenderer[] visuals;
     private Color[] originalColors;
@@ -94,6 +96,18 @@ public partial class ApeBoss : EnemyChase
     {
         base.Update();
         CheckStageTransition();
+        if (combatEnabled && !IsDead && AttacksBlocked)
+        {
+            if (!effectInterrupted) InterruptCurrentSkill();
+            effectInterrupted = true;
+            StopMoving();
+            return;
+        }
+        if (effectInterrupted)
+        {
+            effectInterrupted = false;
+            if (combatEnabled && !IsDead && !shieldBreakStunned) fightRoutine = StartCoroutine(FightLoop());
+        }
         if (combatEnabled && !IsDead && shieldBreakStunned)
         {
             StopMoving();
@@ -142,7 +156,7 @@ public partial class ApeBoss : EnemyChase
             shieldBreakEffectVisual.SetActive(visible);
     }
 
-    private void BeginShieldBreakStun()
+    private void InterruptCurrentSkill()
     {
         if (fightRoutine != null) StopCoroutine(fightRoutine);
         fightRoutine = null;
@@ -158,6 +172,11 @@ public partial class ApeBoss : EnemyChase
         body.linearVelocity = Vector2.zero;
         body.angularVelocity = 0f;
         RestoreNormalVisual();
+    }
+
+    private void BeginShieldBreakStun()
+    {
+        InterruptCurrentSkill();
         shieldBreakStunned = true;
         shieldBreakStunEndsAt = Time.time + Mathf.Max(0f, shieldBreakStunDuration);
         SetShieldBreakVisual(true);

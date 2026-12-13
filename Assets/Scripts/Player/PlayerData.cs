@@ -33,8 +33,15 @@ public class PlayerData : ScriptableObject
     public event Action OnMoneyChanged;
 
 
-    public void Reset()
+    public void Reset(PlayerData initialSettings = null)
     {
+        // Runtime copies may predate an Inspector edit or a profile reassignment.
+        // New games should always use the selected template's initial values.
+        if (initialSettings != null)
+        {
+            initialMaxHealth = initialSettings.initialMaxHealth;
+            initialMaxMP = initialSettings.initialMaxMP;
+        }
         killCount = 0;
         maxHealth = initialMaxHealth;
         maxMP = initialMaxMP;

@@ -16,7 +16,15 @@ public class WeaponHolder : MonoBehaviour
     private Vector2 playerFacingDirection = Vector2.down;
     private bool initialized, defaultFlipY;
     private Transform meleeAnimationMirror;
-    public bool IsRanged => equippedWeapon != null && equippedWeapon is not MeleeSO;
+    private bool meleeAnimationOverride;
+    public bool IsRanged => !meleeAnimationOverride && equippedWeapon != null && equippedWeapon is not MeleeSO;
+    public void SetMeleeAnimationOverride(bool active)
+    {
+        EnsureInitialized();
+        if (meleeAnimationOverride == active) return;
+        meleeAnimationOverride = active;
+        RefreshPose();
+    }
     public Vector2 AimDirection { get; private set; } = Vector2.down;
     public Vector2 AimTarget { get; private set; }
     public float MinimumAimDistance => minimumAimDistance;

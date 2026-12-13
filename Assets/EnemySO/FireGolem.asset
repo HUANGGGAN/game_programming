@@ -61,6 +61,6 @@ MonoBehaviour:
   attackInterval: 1.4
   attackDuration: 0.6
   attackAttributes: 
-  speed: 3
-  HP: 80
+  speed: 2.5
+  HP: 50
   knockbackResistance: 0.5

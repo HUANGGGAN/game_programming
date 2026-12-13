@@ -45,6 +45,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
     protected virtual float AttackKnockback => knockbackForce;
     protected virtual bool CanReceiveKnockback => true;
     public virtual bool IsBoss => false;
+    public bool AttacksBlocked => EffectRuntime.BlocksAttacks(activeEffects);
     public virtual bool CanBeExecuted => isActiveAndEnabled && !isDying && currentHealth > 0f;
 
     public bool TryExecute()
@@ -227,12 +228,19 @@ public class EnemyChase : MonoBehaviour, IEffectSource
         if (currentHealth <= 0f || !isActiveAndEnabled)
             return;
 
-        if (DespawnWhenFarAway && player != null && Vector2.Distance(transform.position, player.position) > Mathf.Max(0f, maxDistance))
+        if (!RoomModeManager.IsRoomMode && DespawnWhenFarAway && player != null && Vector2.Distance(transform.position, player.position) > Mathf.Max(0f, maxDistance))
         {
             Despawn();
             return;
         }
 
+        if (AttacksBlocked)
+        {
+            CancelAttack();
+            if (agent.enabled && agent.isOnNavMesh) { agent.speed = 0f; agent.velocity = Vector3.zero; }
+            CleanupExpiredDamageSources();
+            return;
+        }
         if (isKnockedBack)
         {
             if (agent.enabled && agent.isOnNavMesh)
@@ -280,6 +288,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     protected void TryAttackPlayer()
     {
+        if (AttacksBlocked) { CancelAttack(); return; }
         if (!isKnockedBack) attackModule?.TryBegin(player);
     }
 
@@ -508,6 +517,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
         if (EffectRuntime.Apply(activeEffects, effects, probabilityMultiplier, ResistanceAttributes,
             restoreAttacker, !isDying, maxLevel: MaxEffectLevel))
             EffectsChanged?.Invoke();
+        if (AttacksBlocked) CancelAttack();
     }
 
     public void RestoreEffectResource(int effectID, int amount)

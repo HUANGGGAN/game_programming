@@ -87,17 +87,11 @@ public sealed class MeleeAttack : IWeaponAttackHandler, ITimedWeaponAttackHandle
         rangeMaterial = null;
     }
 
-    public void UpdateRange(Vector2 origin, Vector2 direction)
+    public void UpdateRange(Vector2 origin, Vector2 direction, MeleeSO fallbackWeapon = null, bool forceDraw = false)
     {
-        if (equippedWeapon == null)
-        {
-            HideRange();
-            return;
-        }
-
         bool attacking = activeWeapon != null;
-        MeleeSO weapon = attacking ? activeWeapon : equippedWeapon;
-        if (!weapon.drawAttackRange || !GameOptions.ShowMeleeRange)
+        MeleeSO weapon = attacking ? activeWeapon : fallbackWeapon != null ? fallbackWeapon : equippedWeapon;
+        if (weapon == null || (!forceDraw && !weapon.drawAttackRange) || !GameOptions.ShowMeleeRange)
         {
             HideRange();
             return;

@@ -110,7 +110,7 @@ MonoBehaviour:
   screenEdgeMargin: 1
   explosionParticleId: 0
   explosionRadius: 1.6
-  explosionDamage: 20
+  explosionDamage: 15
   knockbackForce: 5
   effects:
   - effectID: 1

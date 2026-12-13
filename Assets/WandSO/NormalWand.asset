@@ -16,13 +16,15 @@ MonoBehaviour:
   itemID: 0
   rarity: 3
   icon: {fileID: 5322588925510575024, guid: dda145a4ac69ba446801745487c947da, type: 3}
+  weaponHolderIcon: {fileID: 0}
   maxStackSize: 1
   tag: 0
   description: "\u653B\u64CA\uFF1A5 \u653B\u901F\uFF1A1\n\u53EC\u559A\u4E00\u9846\u5B50\u5F48\u5728\u8EAB\u908A\u98DB\n\u6642\u9577\uFF1A8"
   minPiece: 15
   maxPiece: 25
-  shootInterval: 1
-  MPCost: 2
+  specialAttackID: 0
+  shootInterval: 0.8
+  MPCost: 1
   consumeAmmo: 0
   hasLimitedAmmo: 0
   firePointOffset: {x: 0.5, y: 0.1}

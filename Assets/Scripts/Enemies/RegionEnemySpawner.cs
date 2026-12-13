@@ -76,7 +76,7 @@ public class RegionEnemySpawner : MonoBehaviour
     private void OnEnable() => timer = 0f;
     private void Update()
     {
-        if (SceneLoader.IsLoading || StateManager.Instance.IsBossEncounter || Time.deltaTime <= 0f) return;
+        if (RoomModeManager.IsRoomMode || SceneLoader.IsLoading || StateManager.Instance.IsBossEncounter || Time.deltaTime <= 0f) return;
         ResolveReferences();
         if (IsSuppressedByHome) return;
         if (playerTransform == null || homePosition == null || enemyPool == null) return;
@@ -96,7 +96,7 @@ public class RegionEnemySpawner : MonoBehaviour
     public List<GameObject> SpawnNow(float enemyPoints)
     {
         ResolveReferences();
-        if (SceneLoader.IsLoading || !isActiveAndEnabled || IsSuppressedByHome || StateManager.Instance.IsBossEncounter || playerTransform == null || homePosition == null || enemyPool == null ||
+        if (RoomModeManager.IsRoomMode || SceneLoader.IsLoading || !isActiveAndEnabled || IsSuppressedByHome || StateManager.Instance.IsBossEncounter || playerTransform == null || homePosition == null || enemyPool == null ||
             float.IsNaN(enemyPoints) || float.IsInfinity(enemyPoints) || enemyPoints <= 0f)
             return new List<GameObject>();
         Physics2D.SyncTransforms();

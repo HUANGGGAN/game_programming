@@ -14,6 +14,8 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
     // Dictionary tracking pooled instances per prefab type
     private Dictionary<GameObject, List<GameObject>> pools = new Dictionary<GameObject, List<GameObject>>();
 
+    private readonly HashSet<GameObject> reserved = new HashSet<GameObject>();
+
     private void Awake()
     {
         Instance = this;
@@ -45,7 +47,26 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
         return enemy;
     }
 
-    public List<GameObject> SpawnBatch(SpawnRequest request)
+    public List<GameObject> SpawnBatch(SpawnRequest request) => SpawnBatchInternal(request, false);
+    public List<GameObject> ReserveBatch(SpawnRequest request) => SpawnBatchInternal(request, true);
+
+    public bool ActivateReserved(GameObject enemy)
+    {
+        if (enemy == null || !reserved.Remove(enemy)) return false;
+        enemy.SetActive(true);
+        NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
+        if (agent != null && agent.enabled && agent.Warp(enemy.transform.position)) return true;
+        enemy.SetActive(false);
+        return false;
+    }
+
+    public void CancelReserved(GameObject enemy)
+    {
+        if (enemy == null || !reserved.Remove(enemy)) return;
+        enemy.SetActive(false);
+    }
+
+    private List<GameObject> SpawnBatchInternal(SpawnRequest request, bool deferred)
     {
         List<GameObject> spawnedEnemies = new List<GameObject>();
         if (request.totalPoint <= 0f || float.IsNaN(request.totalPoint) || float.IsInfinity(request.totalPoint))
@@ -54,7 +75,7 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
         if (request.allowedPrefabs != null)
             foreach (GameObject prefab in request.allowedPrefabs) EnsurePool(prefab);
 
-        int activeEnemyCount = 0;
+        int activeEnemyCount = reserved.Count;
         foreach (List<GameObject> pool in pools.Values)
         {
             foreach (GameObject enemy in pool)
@@ -93,6 +114,14 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
             GameObject enemy = GetInactiveObject(pools[prefab], prefab);
             enemy.transform.position = position;
             enemy.GetComponent<EnemyChase>().ConfigureSpawnStats(request.statMultiplier > 0f ? request.statMultiplier : 1f);
+            if (deferred)
+            {
+                reserved.Add(enemy);
+                remainingPoints -= prefab.GetComponent<EnemyChase>().EnemyPoint;
+                spawnedEnemies.Add(enemy);
+                activeEnemyCount++;
+                continue;
+            }
             enemy.SetActive(true);
             NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
             if (!agent.Warp(position))
@@ -195,7 +224,7 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
     {
         foreach (GameObject enemy in pool)
         {
-            if (!enemy.activeInHierarchy)
+            if (!enemy.activeInHierarchy && !reserved.Contains(enemy))
             {
                 return enemy;
             }

@@ -224,6 +224,7 @@ public partial class ApeBoss
 
     private void InitializeCombat()
     {
+        effectInterrupted = false;
         enteredStage = 1;
         shieldBreakStunned = false;
         SetShieldBreakVisual(false);
@@ -472,7 +473,7 @@ public partial class ApeBoss
     }
     private void DamagePlayer(Player target, float damage, float force, EffectDefinition[] effects = null)
     {
-        if (target == null || !target.TakeDamage(damage)) return;
+        if (AttacksBlocked || target == null || !target.TakeDamage(damage)) return;
         Vector2 away = (Vector2)target.transform.position - (Vector2)transform.position;
         target.ApplyKnockback(away.sqrMagnitude > 0.001f ? away.normalized : Vector2.up, force);
         target.ApplyEffects(effects, RestoreEffectResource);
@@ -607,7 +608,7 @@ public partial class ApeBoss
     }
     private void Fire(EnemyBulletSO bullet, int count = 1, float spreadAngle = 0f)
     {
-        if (PlayerTarget == null || bullet == null || BulletPool.Instance == null) return;
+        if (AttacksBlocked || PlayerTarget == null || bullet == null || BulletPool.Instance == null) return;
         // Reuse the existing obstacle-clearance test, including projectile width and initial overlap.
         var check = new EnemyRangedAttackModule(this, Agent, null, normalThrowRange, 0f, 0f, FaceDirection, bullet, throwObstacles);
         if (!check.HasLineOfSight(PlayerTarget)) return;
@@ -624,6 +625,7 @@ public partial class ApeBoss
     }
     private void StopCombat()
     {
+        effectInterrupted = false;
         shieldBreakStunned = false;
         SetShieldBreakVisual(false);
         combatEnabled = false;

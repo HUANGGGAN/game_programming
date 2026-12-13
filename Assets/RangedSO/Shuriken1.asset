@@ -16,10 +16,14 @@ MonoBehaviour:
   itemID: 0
   rarity: 1
   icon: {fileID: 6348385188075547880, guid: 6b5a14228c74602439b8ad92bc82fb01, type: 3}
+  weaponHolderIcon: {fileID: 0}
   maxStackSize: 1
   tag: 1
   description: 
-  shootInterval: 0.4
+  minPiece: 0
+  maxPiece: 0
+  specialAttackID: 0
+  shootInterval: 0.25
   MPCost: 0
   consumeAmmo: 0
   hasLimitedAmmo: 0
@@ -27,5 +31,6 @@ MonoBehaviour:
   capacity: 30
   reloadTime: 2
   spread: 5
+  burstAngle: 10
   burstCount: 1
   bulletData: {fileID: 11400000, guid: 6c8ffe4ac9f38c7ed960303f590d376a, type: 2}

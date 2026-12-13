@@ -16,11 +16,13 @@ MonoBehaviour:
   itemID: 0
   rarity: 2
   icon: {fileID: -7774531903022221826, guid: ec6ecc5b85d243c8a9c9211712fe669e, type: 3}
+  weaponHolderIcon: {fileID: 0}
   maxStackSize: 1
   tag: 1
   description: "\u653B\u64CA\uFF1A13 \u653B\u901F\uFF1A0.6\n\u5E36\u6709\u6D41\u8840\u6548\u679CI"
   minPiece: 15
   maxPiece: 25
+  specialAttackID: 0
   shootInterval: 0.6
   MPCost: 0
   consumeAmmo: 0
@@ -34,7 +36,7 @@ MonoBehaviour:
   attackAngle: 90
   attackDamage: 13
   attackDuration: 0.1
-  knockbackForce: 2.8
+  knockbackForce: 4.5
   critRate: 0.05
   critMul: 3
   drawAttackRange: 1

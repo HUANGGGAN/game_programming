@@ -137,6 +137,14 @@ public class Player : MonoBehaviour, IEffectSource
     private Coroutine knockbackRoutine;
     private readonly List<ActiveEffect> activeEffects = new List<ActiveEffect>();
     private float effectTickElapsed;
+    private float positiveEffectImmunityUntil;
+    public bool HasPositiveEffectImmunity => Time.time < positiveEffectImmunityUntil;
+
+    public void PreventPositiveEffects(float duration)
+    {
+        ClearPositiveEffects();
+        positiveEffectImmunityUntil = Mathf.Max(positiveEffectImmunityUntil, Time.time + Mathf.Max(0f, duration));
+    }
     public IReadOnlyList<ActiveEffect> ActiveEffects => activeEffects;
     public event System.Action EffectsChanged;
     private Camera mainCamera;
@@ -299,8 +307,12 @@ public class Player : MonoBehaviour, IEffectSource
         Interactable.ClearSelection();
     }
 
+    /// <summary>Normal movement for camera look-ahead, excluding knockback and melee dashes.</summary>
+    public Vector2 CameraMovementVelocity { get; private set; }
+
     private void FixedUpdate()
     {
+        CameraMovementVelocity = Vector2.zero;
         if (IsDying || IsMovementLocked)
         {
             _rb.linearVelocity = Vector2.zero;
@@ -353,6 +365,7 @@ public class Player : MonoBehaviour, IEffectSource
             (regionTracker != null ? regionTracker.MovementMultiplier : 1f);
         _rb.linearVelocity = _inputVector * effectiveMoveSpeed;
         MapChunkStreamer.Instance?.ConstrainVelocity(_rb, Time.fixedDeltaTime);
+        CameraMovementVelocity = _rb.linearVelocity;
     }
 
     private void ReadMovementInput()
@@ -527,6 +540,7 @@ public class Player : MonoBehaviour, IEffectSource
 
     public void ClearEffects()
     {
+        positiveEffectImmunityUntil = 0f;
         effectTickElapsed = 0f;
         if (EffectRuntime.Clear(activeEffects))
             EffectsChanged?.Invoke();
@@ -534,7 +548,7 @@ public class Player : MonoBehaviour, IEffectSource
 
     public void ClearPositiveEffects()
     {
-        if (activeEffects.RemoveAll(effect => effect != null && effect.effectID > 0) == 0) return;
+        if (activeEffects.RemoveAll(effect => effect != null && effect.effectID > 0 && effect.effectID != EffectRuntime.MPRegeneration) == 0) return;
         if (activeEffects.Count == 0) effectTickElapsed = 0f;
         EffectsChanged?.Invoke();
     }
@@ -552,6 +566,9 @@ public class Player : MonoBehaviour, IEffectSource
     public void ApplyEffects(EffectDefinition[] effects, System.Action<int, int> restoreAttacker = null, bool stackMatchingLevels = true)
     {
         if (IsDying) return;
+        if (HasPositiveEffectImmunity && effects != null)
+            effects = System.Array.FindAll(effects, effect => effect != null &&
+                (effect.effectID <= 0 || effect.effectID == EffectRuntime.MPRegeneration));
         if (EffectRuntime.Apply(activeEffects, effects, restoreAttacker: restoreAttacker, stackMatchingLevels: stackMatchingLevels))
             EffectsChanged?.Invoke();
     }

@@ -30,9 +30,9 @@ public class PickableItem : Interactable
     }
 
     public event System.Action<PickableItem> PickedUp;
-    [SerializeField] private ItemSO item;
-    [SerializeField] private int count = 1;
-    [SerializeField] private int ammoCount = 0;
+    [SerializeField] protected ItemSO item;
+    [SerializeField] protected int count = 1;
+    [SerializeField] protected int ammoCount = 0;
     [SerializeField, TextArea] private string pickupHint = "按下 {Interact} 拾取";
     [SerializeField, TextArea] private string inventoryFullHint = "背包已滿";
     [SerializeField] private InventoryUIController inventoryUI;

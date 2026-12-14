@@ -10,6 +10,7 @@ public class PlayerData : ScriptableObject
     public int uniqueWeapon => acquiredWeapons.Count;
     [SerializeField] private List<WeaponSO> acquiredWeapons = new List<WeaponSO>();
 
+    public bool HasAcquiredWeapon(WeaponSO weapon) => weapon != null && acquiredWeapons.Contains(weapon);
     public void AddKill() => killCount++;
 
     public void RegisterItem(ItemSO item)

@@ -20,11 +20,15 @@ public class BossManager : MonoBehaviour
     private bool repeatingRoomBoss;
     public void SetRoomTriggerEnabled(bool available)
     {
+        available &= !bossDefeated && state == EncounterState.Sleeping;
         if (bossTrigger != null) bossTrigger.enabled = available;
         if (banana != null) banana.SetAvailable(available);
     }
     public void PrepareRoomAttempt(bool defeatedBefore)
     {
+        // Crossing a room boundary can request preparation again during the same fight.
+        // Only a sleeping or completed encounter can become a new attempt.
+        if (state != EncounterState.Sleeping && state != EncounterState.Died) return;
         repeatingRoomBoss = defeatedBefore;
         bossDefeated = false;
         state = EncounterState.Sleeping;
@@ -60,15 +64,20 @@ public class BossManager : MonoBehaviour
     [SerializeField] private Image bossImage;
     [SerializeField] private Sprite treeBossPortrait;
     [SerializeField] private Sprite apeBossPortrait;
-    [SerializeField, Tooltip("Existing treasure objects revealed when this boss encounter is completed.")]
-    private List<GameObject> treasures = new List<GameObject>();
+    [Header("Free Mode - Treasures")]
+    [UnityEngine.Serialization.FormerlySerializedAs("treasures")]
+    [SerializeField, Tooltip("Existing treasure objects revealed on completion in Free Mode.")]
+    private List<GameObject> freeModeTreasures = new List<GameObject>();
+    [Header("Room Mode - Treasures (First Victory Only)")]
+    [SerializeField, Tooltip("One-time boss treasures in Room Mode. Repeat rewards use RoomChest.")]
+    private List<GameObject> roomModeTreasures = new List<GameObject>();
     [SerializeField, HideInInspector] private GameObject treasure; // Legacy scene reference.
 
     private void MigrateTreasure()
     {
-        if (treasures == null) treasures = new List<GameObject>();
+        if (freeModeTreasures == null) freeModeTreasures = new List<GameObject>();
         if (treasure == null) return;
-        if (!treasures.Contains(treasure)) treasures.Add(treasure);
+        if (!freeModeTreasures.Contains(treasure)) freeModeTreasures.Add(treasure);
         treasure = null;
     }
 
@@ -78,9 +87,15 @@ public class BossManager : MonoBehaviour
     private void SetTreasuresVisible(bool visible)
     {
         MigrateTreasure();
-        if (RoomModeManager.IsRoomMode && repeatingRoomBoss && visible) return;
-        foreach (GameObject item in treasures)
-            MapObjectLoadManager.SetTreasureVisible(item, visible);
+        bool roomMode = RoomModeManager.IsRoomMode;
+        List<GameObject> selected = roomMode ? roomModeTreasures : freeModeTreasures;
+        List<GameObject> other = roomMode ? freeModeTreasures : roomModeTreasures;
+        if (other != null)
+            foreach (GameObject item in other)
+                if (item != null && (selected == null || !selected.Contains(item))) item.SetActive(false);
+        if (selected == null) return;
+        foreach (GameObject item in selected)
+            MapObjectLoadManager.SetTreasureVisible(item, visible && !(roomMode && repeatingRoomBoss));
     }
     [SerializeField] private GameObject sealDoor;
 

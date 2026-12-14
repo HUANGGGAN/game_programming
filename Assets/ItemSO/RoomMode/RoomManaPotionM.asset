@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f22712a39be00187d950d83a05b49ea1, type: 3}
+  m_Name: RoomManaPotionM
+  m_EditorClassIdentifier: Assembly-CSharp::ConsumableSO
+  itemName: "\u85CD\u85E5\u6C34(\u5927)"
+  itemID: 0
+  rarity: 4
+  icon: {fileID: 6633073754782117335, guid: ae5fc2e80b39341779fda06937d77d9d, type: 3}
+  weaponHolderIcon: {fileID: 0}
+  maxStackSize: 10
+  tag: 0
+  description: "\u6062\u5FA9\u6240\u6709MP"
+  minPiece: 0
+  maxPiece: 0
+  id: 203
+  cooldown: 1

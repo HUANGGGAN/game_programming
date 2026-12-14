@@ -30,7 +30,12 @@ public class EnergyShieldGlow : MonoBehaviour
         foreach (Collider2D area in areas) area.isTrigger = true;
     }
     public static bool IsFire(int[] attributes) => attributes != null && System.Array.IndexOf(attributes, 1) >= 0;
-    public bool Blocks(int[] attributes) => IsBlocking && !IsFire(attributes);
+    public static float DamageMultiplier(int[] attributes)
+    {
+        if (attributes != null && System.Array.IndexOf(attributes, 5) >= 0) return 0f;
+        return IsFire(attributes) ? 1f : 0.25f;
+    }
+    public bool Blocks(int[] attributes) => IsBlocking && DamageMultiplier(attributes) == 0f;
     public void Activate()
     {
         flashRemaining = breakRemaining = 0f;

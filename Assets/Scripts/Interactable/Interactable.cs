@@ -13,6 +13,7 @@ public class Interactable : MonoBehaviour
     private static Interactable selected;
     public bool IsShowingHint => selected == this;
     public virtual bool HandlesOwnDialog => false;
+    public virtual bool IsInteractionAvailable => true;
     protected Transform InteractionPlayer { get; private set; }
 
     public bool IsInRange(Transform player)
@@ -63,7 +64,7 @@ public class Interactable : MonoBehaviour
         float nearestDistance = float.PositiveInfinity;
         foreach (Interactable candidate in activeInteractables)
         {
-            if (candidate == null || !candidate.isActiveAndEnabled)
+            if (candidate == null || !candidate.isActiveAndEnabled || !candidate.IsInteractionAvailable)
                 continue;
 
             float distance = ((Vector2)candidate.transform.position - (Vector2)player.position).sqrMagnitude;

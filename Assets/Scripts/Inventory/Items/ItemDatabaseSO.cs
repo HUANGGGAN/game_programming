@@ -50,7 +50,7 @@ public class ItemDatabaseSO : ScriptableObject, IItemDatabase
         => GetRandomDrop(items, categoryDrops, out _);
 
     public ItemSO GetRandomDrop(IReadOnlyList<ItemDropChance> items,
-        IReadOnlyList<ItemCategoryDropChance> categoryDrops, out int count)
+        IReadOnlyList<ItemCategoryDropChance> categoryDrops, out int count, Func<ItemSO, bool> eligible = null)
     {
         count = 0;
         double total = 0;
@@ -73,7 +73,7 @@ public class ItemDatabaseSO : ScriptableObject, IItemDatabase
                 if (entry == null) continue;
                 if (roll < entry.probability)
                 {
-                    if (entry.item == null) return null;
+                    if (entry.item == null || (eligible != null && !eligible(entry.item))) return null;
                     count = Math.Max(1, entry.count);
                     return entry.item;
                 }
@@ -85,7 +85,7 @@ public class ItemDatabaseSO : ScriptableObject, IItemDatabase
                 if (entry == null) continue;
                 if (roll < entry.probability)
                 {
-                    ItemSO item = GetRandomFromCategory(entry.categoryID, entry.tags);
+                    ItemSO item = GetRandomFromCategory(entry.categoryID, entry.tags, eligible);
                     count = item != null ? 1 : 0;
                     return item;
                 }
@@ -110,6 +110,12 @@ public class ItemDatabaseSO : ScriptableObject, IItemDatabase
     {
         if (categories == null || categoryID < 0 || categoryID >= categories.Count) return null;
         return PickItem(categories[categoryID], tags);
+    }
+
+    public ItemSO GetRandomFromCategory(int categoryID, IReadOnlyList<ItemTag> tags, Func<ItemSO, bool> eligible)
+    {
+        if (categories == null || categoryID < 0 || categoryID >= categories.Count) return null;
+        return PickItem(categories[categoryID], tags, eligible);
     }
 
     public ItemSO GetRandomFromCategory(string categoryName)
@@ -160,21 +166,21 @@ public class ItemDatabaseSO : ScriptableObject, IItemDatabase
         return false;
     }
 
-    private static int CountItems(ItemCategory category, IReadOnlyList<ItemTag> tags)
+    private static int CountItems(ItemCategory category, IReadOnlyList<ItemTag> tags, Func<ItemSO, bool> eligible = null)
     {
         if (category == null || category.items == null) return 0;
         int count = 0;
-        foreach (ItemSO item in category.items) if (Matches(item, tags)) count++;
+        foreach (ItemSO item in category.items) if (Matches(item, tags) && (eligible == null || eligible(item))) count++;
         return count;
     }
 
-    private static ItemSO PickItem(ItemCategory category, IReadOnlyList<ItemTag> tags)
+    private static ItemSO PickItem(ItemCategory category, IReadOnlyList<ItemTag> tags, Func<ItemSO, bool> eligible = null)
     {
-        int count = CountItems(category, tags);
+        int count = CountItems(category, tags, eligible);
         if (count == 0) return null;
         int index = UnityEngine.Random.Range(0, count);
         foreach (ItemSO item in category.items)
-            if (Matches(item, tags) && index-- == 0) return item;
+            if (Matches(item, tags) && (eligible == null || eligible(item)) && index-- == 0) return item;
         return null;
     }
 }

@@ -125,6 +125,7 @@ public sealed class GameDataManager : MonoBehaviour
         }
         ActiveLevel = level;
         LevelData data = GetRuntimeData(level);
+        if (level == GameplayLevel.Room) data.inventory.SetUniversalCapacity(0);
         initialized = true;
         boundPlayer = data.player;
         boundPlayer.OnMoneyChanged += RaiseMoney;
@@ -256,6 +257,7 @@ public sealed class GameDataManager : MonoBehaviour
         public int currentMP => Data.currentMP;
         public int maxMP => Data.maxMP;
         public event Action OnMoneyChanged { add => owner.moneyChanged += value; remove => owner.moneyChanged -= value; }
+        public bool HasAcquiredWeapon(WeaponSO weapon) => Data.HasAcquiredWeapon(weapon);
         public void AddKill() => Data.AddKill();
         public void RegisterItem(ItemSO item) => Data.RegisterItem(item);
         public void AddMoney(int amount) => Data.AddMoney(amount);
@@ -293,6 +295,8 @@ public sealed class GameDataManager : MonoBehaviour
                 slot.ammoCount == snapshot.ammoCount && slot.attackModeIndex == snapshot.attackModeIndex;
         }
         public void Clear() => Data.Clear();
+        public bool TrySwapWeaponPickup(InventorySlotData incoming, int equippedIndex, out int selectedIndex, out InventorySlotData outgoing)
+            => Data.TrySwapWeaponPickup(incoming, equippedIndex, out selectedIndex, out outgoing);
         public List<InventorySlotData> ExtractDeathDrops() => Data.ExtractDeathDrops();
         public int RecoverDeathDrop(InventorySlotData source) => Data.RecoverDeathDrop(source);
         public bool TryGiveItemInstance(InventorySlotData item)
@@ -310,6 +314,7 @@ public sealed class GameDataManager : MonoBehaviour
         public void RemoveItemsWithNoCount() => Data.RemoveItemsWithNoCount();
         public bool CanGiveItem(ItemSO item, InventorySlotType type, int count = 1) => Data.CanGiveItem(item, type, count);
         public bool TryGiveItem(ItemSO item, InventorySlotType type, out int given, int count = 1, int ammoCount = 0) => Data.TryGiveItem(item, type, out given, count, ammoCount);
+        public bool TryGiveWeaponInstance(InventorySlotData source, out int given) => Data.TryGiveWeaponInstance(source, out given);
         public bool TryExchangeItems(ItemSO currency, int price, ItemSO item, int count, int ammo = 0) => Data.TryExchangeItems(currency, price, item, count, ammo);
         public bool TryDropFromSlot(InventorySlotType type, int index) => Data.TryDropFromSlot(type, index);
         public int GetItemCount(ItemSO item) => Data.GetItemCount(item);

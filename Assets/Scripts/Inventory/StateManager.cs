@@ -53,7 +53,9 @@ public class StateManager : MonoBehaviour
 
     public bool RequestState(GameState state)
     {
-        if (SceneLoader.IsLoading) return false;
+        if (state == GameState.Map && GameDataManager.Instance != null &&
+            GameDataManager.Instance.ActiveLevel == GameplayLevel.Tutorial) return false;
+        if (SceneLoader.IsLoading || (state == GameState.Inventory && RoomModeManager.IsRoomMode)) return false;
         if (CurrentState == state) return true;
         if (CurrentState == GameState.Pause) return false;
         if (state == GameState.Pause)

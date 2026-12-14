@@ -9,6 +9,8 @@ public enum RoomState { Undiscovered, Discovered, Active }
 {
     public Vector2 points = new Vector2(5, 10);
     [Min(0f)] public float interval = 5f;
+    [Range(0f, 1f), Tooltip("Independent chance for each enemy to spawn as an elite. 0.05 = 5%.")]
+    public float eliteChance = 0.05f;
     public List<GameObject> enemyPrefabs = new List<GameObject>();
 }
 public class RoomController : MonoBehaviour
@@ -141,6 +143,13 @@ public class RoomController : MonoBehaviour
                 encounter = null; Abort(); yield break;
             }
             List<GameObject> reserved = RoomWaveSpawner.Spawn(this, wave, progress.budgets[i]);
+            // A full pool or temporarily blocked spawn positions must not erase earlier waves.
+            // Retry this wave when capacity/positions become available.
+            while (progress.budgets[i] > 0f && reserved.Count == 0 && Alive())
+            {
+                yield return new WaitForSeconds(0.5f);
+                reserved = RoomWaveSpawner.Spawn(this, wave, progress.budgets[i]);
+            }
             pendingEnemies.AddRange(reserved);
             float warning = RoomModeManager.Instance.spawnWarningDuration;
             foreach (GameObject enemy in reserved) markers.Add(markerPool.Show(enemy.transform.position, warning));
@@ -152,6 +161,13 @@ public class RoomController : MonoBehaviour
             pendingEnemies.Clear();
             if (progress.budgets[i] > 0f && spawned.Count == 0)
             {
+                if (Alive())
+                {
+                    // Activation can also fail after the warning (for example, a failed NavMesh warp).
+                    yield return new WaitForSeconds(0.5f);
+                    i--;
+                    continue;
+                }
                 Debug.LogError("Room wave could not spawn. Check pool capacity, enemy points, room area and baked NavMesh: " + roomID, this);
                 encounter = null;
                 Abort();
@@ -192,7 +208,7 @@ public class RoomController : MonoBehaviour
     }
     public void Refresh()
     {
-        if (chest != null) { chest.Initialize(this); chest.gameObject.SetActive(kind != RoomKind.Home && State == RoomState.Discovered); }
+        if (chest != null) { chest.Initialize(this); chest.gameObject.SetActive(State == RoomState.Discovered); }
         if (portals == null) return;
         foreach (Portal portal in portals)
             if (portal != null) { portal.Source = this; portal.gameObject.SetActive(State == RoomState.Discovered); }

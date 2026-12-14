@@ -87,20 +87,30 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
         if (activeEnemyCount >= totalEnemyCount)
             return spawnedEnemies;
 
+        EnemySO DataFor(GameObject prefab) => request.enemyDataOverride != null ? request.enemyDataOverride(prefab) : null;
+        float PointFor(GameObject prefab)
+        {
+            EnemySO data = DataFor(prefab);
+            return data != null ? data.enemy_point : prefab.GetComponent<EnemyChase>().EnemyPoint;
+        }
+        float DifficultyFor(GameObject prefab)
+        {
+            EnemySO data = DataFor(prefab);
+            return data != null ? data.enemy_difficulty : prefab.GetComponent<EnemyChase>().EnemyDifficulty;
+        }
         List<GameObject> candidates = new List<GameObject>();
         foreach (GameObject prefab in pools.Keys)
         {
             if (request.allowedPrefabs != null && !ContainsPrefab(request.allowedPrefabs, prefab)) continue;
-            EnemyChase enemy = prefab.GetComponent<EnemyChase>();
-            if (enemy.EnemyPoint >= 0.01f && enemy.EnemyPoint <= request.totalPoint &&
-                (request.ignoreDifficulty || enemy.EnemyDifficulty <= request.currentDifficulty))
+            if (PointFor(prefab) >= 0.01f && PointFor(prefab) <= request.totalPoint &&
+                (request.ignoreDifficulty || DifficultyFor(prefab) <= request.currentDifficulty))
                 candidates.Add(prefab);
         }
 
         float remainingPoints = request.totalPoint;
         while (candidates.Count > 0 && activeEnemyCount < totalEnemyCount)
         {
-            candidates.RemoveAll(prefab => prefab.GetComponent<EnemyChase>().EnemyPoint > remainingPoints);
+            candidates.RemoveAll(prefab => PointFor(prefab) > remainingPoints);
             if (candidates.Count == 0)
                 break;
 
@@ -113,11 +123,11 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
 
             GameObject enemy = GetInactiveObject(pools[prefab], prefab);
             enemy.transform.position = position;
-            enemy.GetComponent<EnemyChase>().ConfigureSpawnStats(request.statMultiplier > 0f ? request.statMultiplier : 1f);
+            enemy.GetComponent<EnemyChase>().ConfigureSpawnStats(request.statMultiplier > 0f ? request.statMultiplier : 1f, DataFor(prefab));
             if (deferred)
             {
                 reserved.Add(enemy);
-                remainingPoints -= prefab.GetComponent<EnemyChase>().EnemyPoint;
+                remainingPoints -= PointFor(prefab);
                 spawnedEnemies.Add(enemy);
                 activeEnemyCount++;
                 continue;
@@ -131,7 +141,7 @@ public class EnemyPoolSpawner : MonoBehaviour, IEnemySpawner
                 continue;
             }
 
-            remainingPoints -= prefab.GetComponent<EnemyChase>().EnemyPoint;
+            remainingPoints -= PointFor(prefab);
             spawnedEnemies.Add(enemy);
             activeEnemyCount++;
         }

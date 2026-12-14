@@ -21,5 +21,5 @@ MonoBehaviour:
   description: "\u6E05\u9664\u6240\u6709\u8CA0\u9762\u6548\u679C"
   minPiece: 0
   maxPiece: 0
-  id: 7
+  id: 301
   cooldown: 1

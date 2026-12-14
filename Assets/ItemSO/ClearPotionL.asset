@@ -21,5 +21,5 @@ MonoBehaviour:
   description: "\u6E05\u9664\u6240\u6709\u8CA0\u9762\u6548\u679C\n\u6062\u5FA9\u6240\u6709HP/MP"
   minPiece: 0
   maxPiece: 0
-  id: 9
+  id: 303
   cooldown: 1

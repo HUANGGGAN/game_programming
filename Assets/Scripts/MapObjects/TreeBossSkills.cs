@@ -20,7 +20,8 @@ public partial class TreeBoss
     [SerializeField] private EffectDefinition[] pokeAttackEffect;
 
     [Header("Summon Skill")]
-    [SerializeField] private GameObject slimePrefab;
+    [SerializeField, HideInInspector] private GameObject slimePrefab; // Migrated from older scenes.
+    [SerializeField] private List<GameObject> summonPrefabs = new List<GameObject>();
     [SerializeField, Min(0.1f)] private float summonCDTime = 16f;
     [SerializeField, Min(1)] private int summonPoint = 3;
     [SerializeField, Min(0f)] private float spawnMinDistance = 3f;
@@ -38,6 +39,10 @@ public partial class TreeBoss
     [SerializeField, Min(0f)] private float vineWidth = 40f;
     [SerializeField] private float vineSpawnX = -145.8f;
     [SerializeField] private Vector2 vineSpawnY = new Vector2(7f, 22f);
+    [SerializeField, Tooltip("Random X range for bottom/top vines.")]
+    private Vector2 vineVerticalSpawnX = new Vector2(-145.8f, -120f);
+    [SerializeField] private float vineVerticalBottomY = 7f;
+    [SerializeField] private float vineVerticalTopY = 22f;
     [Header("Skill Pools")]
     [SerializeField, Min(0)] private int initialSkillPoolSize = 5;
 
@@ -60,9 +65,21 @@ public partial class TreeBoss
     private float pokeCooldown, summonCooldown, vineCooldown, nextPoke;
     private float checkpointRemaining;
     private int pokesRemaining, phase;
+    private enum VineSide { Left, Bottom, Top }
+
+    private void OnValidate() => MigrateSummonPrefab();
+
+    private void MigrateSummonPrefab()
+    {
+        if (slimePrefab == null) return;
+        if (summonPrefabs == null) summonPrefabs = new List<GameObject>();
+        if (!summonPrefabs.Contains(slimePrefab)) summonPrefabs.Add(slimePrefab);
+        slimePrefab = null;
+    }
 
     private void InitializeSkills()
     {
+        MigrateSummonPrefab();
         if (skillRoot == null)
         {
             skillRoot = new GameObject("Tree Boss Skills").transform;
@@ -146,13 +163,19 @@ public partial class TreeBoss
         if (enableSummon && summonCooldown <= 0f)
         {
             summonCooldown = Mathf.Max(0.1f, summonCDTime - phase * 2f);
-            SummonSlimes();
+            SummonEnemies();
         }
         if (enableVines && vineCooldown <= 0f)
         {
             vineCooldown = Mathf.Max(0.1f, vineCDTime);
-            for (int i = 0; i < 1 + phase; i++)
-                SpawnVineHint();
+            var sides = new List<VineSide> { VineSide.Left, VineSide.Bottom, VineSide.Top };
+            int count = Mathf.Min(1 + phase, sides.Count);
+            for (int i = 0; i < count; i++)
+            {
+                int selected = Random.Range(0, sides.Count);
+                SpawnVineHint(sides[selected]);
+                sides.RemoveAt(selected);
+            }
         }
         TickPokes(dt);
         if (!combatEnabled || IsDead) return;
@@ -223,30 +246,47 @@ public partial class TreeBoss
         }
     }
 
-    private void SummonSlimes()
+    private void SummonEnemies()
     {
-        if (slimePrefab == null || PlayerTarget == null || EnemyPoolSpawner.Instance == null) return;
-        EnemyChase slime = slimePrefab.GetComponent<EnemyChase>();
-        if (slime == null) return;
+        if (summonPrefabs == null || PlayerTarget == null || EnemyPoolSpawner.Instance == null) return;
+        var candidates = summonPrefabs.FindAll(prefab => prefab != null && prefab.GetComponent<EnemyChase>() != null);
+        if (candidates.Count == 0) return;
+        EnemySO DataFor(GameObject prefab) => RoomModeManager.IsRoomMode && RoomModeManager.Instance != null
+            ? RoomModeManager.Instance.GetEnemyDataOverride(prefab) : null;
         Vector2 p = PlayerTarget.position;
         float maxDistance = 0f;
         foreach (Vector2 corner in new[] { summonBottomLeft, summonTopRight,
             new Vector2(summonBottomLeft.x, summonTopRight.y), new Vector2(summonTopRight.x, summonBottomLeft.y) })
             maxDistance = Mathf.Max(maxDistance, Vector2.Distance(p, corner));
-        EnemyPoolSpawner.Instance.SpawnBatch(new SpawnRequest {
-            centerPosition = PlayerTarget.position, minRadius = spawnMinDistance, maxRadius = maxDistance,
-            totalPoint = slime.EnemyPoint * (summonPoint + (phase >= 2 ? 1 : 0)),
-            ignoreDifficulty = true, statMultiplier = 1f, allowedPrefabs = new[] { slimePrefab },
-            isPositionAllowed = (_, point) => point.x >= summonBottomLeft.x && point.x <= summonTopRight.x &&
-                point.y >= summonBottomLeft.y && point.y <= summonTopRight.y
-        });
+        for (int i = 0; i < summonPoint + (phase >= 2 ? 1 : 0); i++)
+        {
+            GameObject prefab = candidates[Random.Range(0, candidates.Count)];
+            EnemySO data = DataFor(prefab);
+            EnemyPoolSpawner.Instance.SpawnBatch(new SpawnRequest {
+                centerPosition = PlayerTarget.position, minRadius = spawnMinDistance, maxRadius = maxDistance,
+                totalPoint = data != null ? data.enemy_point : prefab.GetComponent<EnemyChase>().EnemyPoint,
+                ignoreDifficulty = true, statMultiplier = 1f, allowedPrefabs = new[] { prefab },
+                enemyDataOverride = DataFor,
+                isPositionAllowed = (_, point) => point.x >= summonBottomLeft.x && point.x <= summonTopRight.x &&
+                    point.y >= summonBottomLeft.y && point.y <= summonTopRight.y
+            });
+        }
     }
 
-    private void SpawnVineHint()
+    private void SpawnVineHint(VineSide side)
     {
         if (vineAttackIndicatorPrefab == null || vinePrefab == null) return;
         GameObject root = Acquire(hintPool, vineAttackIndicatorPrefab);
-        Telegraph hint = CreateTelegraph(root, new Vector3(vineSpawnX, Random.Range(vineSpawnY.x, vineSpawnY.y), transform.position.z));
+        float bottom = Mathf.Min(vineSpawnY.x, vineSpawnY.y), top = Mathf.Max(vineSpawnY.x, vineSpawnY.y);
+        bool vertical = side != VineSide.Left;
+        float verticalBottom = Mathf.Min(vineVerticalBottomY, vineVerticalTopY);
+        float verticalTop = Mathf.Max(vineVerticalBottomY, vineVerticalTopY);
+        Vector3 position = vertical
+            ? new Vector3(Random.Range(Mathf.Min(vineVerticalSpawnX.x, vineVerticalSpawnX.y),
+                Mathf.Max(vineVerticalSpawnX.x, vineVerticalSpawnX.y)), side == VineSide.Bottom ? verticalBottom : verticalTop, transform.position.z)
+            : new Vector3(vineSpawnX, Random.Range(bottom, top), transform.position.z);
+        Telegraph hint = CreateTelegraph(root, position);
+        root.transform.rotation = Quaternion.Euler(0f, 0f, side == VineSide.Bottom ? 90f : side == VineSide.Top ? -90f : 0f);
         if (hint.fill != null) hint.fill.localScale = new Vector3(0f, hint.fillScale.y, hint.fillScale.z);
         hints.Add(hint);
     }
@@ -261,13 +301,16 @@ public partial class TreeBoss
             if (hint.fill != null) hint.fill.localScale = new Vector3(progress, hint.fillScale.y, hint.fillScale.z);
             if (progress < 1f) continue;
             Vector3 position = hint.root.transform.position;
+            Quaternion rotation = hint.root.transform.rotation;
+            bool vertical = Mathf.Abs(hint.root.transform.right.y) > 0.5f;
             hint.root.SetActive(false);
             hints.RemoveAt(i);
             GameObject root = Acquire(vinePool, vinePrefab.gameObject);
             root.transform.position = position;
-            root.transform.rotation = Quaternion.identity;
+            root.transform.rotation = rotation;
             Sprite image = PickVineImage();
-            root.GetComponent<Vine>().Configure(image, vineHealth, vineAttackDuration, vineWidth);
+            float length = vertical ? Mathf.Abs(vineVerticalTopY - vineVerticalBottomY) : vineWidth;
+            root.GetComponent<Vine>().Configure(image, vineHealth, vineAttackDuration, length);
             if (visuals != null && visuals.Length > 0 && visuals[0] != null)
             {
                 SpriteRenderer bossVisual = visuals[0];
@@ -282,6 +325,16 @@ public partial class TreeBoss
                 }
             }
             root.SetActive(true);
+            // EnemyChase.OnEnable restores the prefab scale. Compensate afterwards so
+            // rotating under a non-uniformly scaled boss doesn't stretch the vine art.
+            Vector3 desiredScale = Vector3.Scale(vinePrefab.transform.localScale, skillRoot.lossyScale);
+            Vector3 actualScale = root.transform.lossyScale;
+            Vector3 localScale = root.transform.localScale;
+            if (Mathf.Abs(actualScale.x) > 0.0001f)
+                localScale.x *= Mathf.Abs(desiredScale.x / actualScale.x);
+            if (Mathf.Abs(actualScale.y) > 0.0001f)
+                localScale.y *= Mathf.Abs(desiredScale.y / actualScale.y);
+            root.transform.localScale = localScale;
         }
     }
 

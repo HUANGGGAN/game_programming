@@ -12,6 +12,7 @@ public struct SpawnRequest
     public bool ignoreDifficulty;
     public float statMultiplier;
     public IReadOnlyList<GameObject> allowedPrefabs;
+    public System.Func<GameObject, EnemySO> enemyDataOverride;
     public System.Func<GameObject, Vector3, bool> isPositionAllowed;
 }
 

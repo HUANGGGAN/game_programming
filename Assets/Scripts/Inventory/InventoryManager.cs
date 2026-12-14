@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem; // Required for the New Input System
 
 public class InventoryManager : MonoBehaviour
@@ -8,6 +9,8 @@ public class InventoryManager : MonoBehaviour
     [Header("UI Panels")]
     [SerializeField] private GameObject inventoryMenuPanel;
     [SerializeField] private InventoryUIController inventoryUIController;
+    [SerializeField, Tooltip("Inventory-opening button. Hidden in Room Mode; keep this InventoryManager on a separate active object.")]
+    private Button inventoryButton;
 
     private InputAction switchWeaponAction;
     private StateManager stateManager;
@@ -29,6 +32,7 @@ public class InventoryManager : MonoBehaviour
 
     private void OnEnable()
     {
+        if (inventoryButton != null) inventoryButton.gameObject.SetActive(!RoomModeManager.IsRoomMode);
         stateManager = StateManager.Instance;
         if (inventoryUIController != null)
         {

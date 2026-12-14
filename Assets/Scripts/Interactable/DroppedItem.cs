@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-public class DroppedItem : MonoBehaviour
+public class DroppedItem : Interactable
 {
+    [SerializeField] private string swapHint = "按下 {Interact} 替換目前武器";
     [SerializeField] private SpriteRenderer itemRenderer;
     [SerializeField, FormerlySerializedAs("interactionRange"), Min(0f)] private float collectionRange = 1.5f;
     [SerializeField, Min(0.05f)] private float collectionRetryInterval = 0.5f;
@@ -15,6 +16,13 @@ public class DroppedItem : MonoBehaviour
     private float nextCollectionAttempt;
     private ItemSO item;
     private int count;
+    private int ammoCount;
+    private int attackModeIndex = -1;
+    private bool waitingForSwap;
+    private bool temporaryRemainder;
+    public override bool HandlesOwnDialog => true;
+    public override bool IsInteractionAvailable => waitingForSwap && !IsCollecting && elapsed >= duration;
+    public override string GetHint() => IsInteractionAvailable ? FormatInteractionHint(swapHint) : string.Empty;
     private Vector3 origin;
     private Vector3 scatter;
     private float elapsed;
@@ -26,6 +34,9 @@ public class DroppedItem : MonoBehaviour
     {
         item = data;
         this.count = Mathf.Max(1, count);
+        ammoCount = 0;
+        attackModeIndex = -1;
+        waitingForSwap = false;
         origin = position;
         scatter = (Vector3)(Random.insideUnitCircle * scatterRadius);
         duration = Mathf.Max(0.01f, jumpDuration);
@@ -87,14 +98,82 @@ public class DroppedItem : MonoBehaviour
         nextCollectionAttempt = Time.time + Mathf.Max(0.05f, collectionRetryInterval);
         if (inventoryUI == null)
             inventoryUI = FindFirstObjectByType<InventoryUIController>(FindObjectsInactive.Include);
-        if (inventoryUI == null ||
-            !inventoryUI.GiveItem(item, InventorySlotType.Universal, out int given, count) || given <= 0)
-            return;
+        if (inventoryUI == null) return;
+        int given;
+        bool success;
+        if (item is WeaponSO)
+        {
+            success = GameDataManager.Instance.Inventory.TryGiveWeaponInstance(Payload(), out given);
+            if (success) inventoryUI.RefreshUI();
+        }
+        else success = inventoryUI.GiveItem(item, InventorySlotType.Universal, out given, count);
+        waitingForSwap = !success && item is WeaponSO;
+        if (!success || given <= 0) return;
         count -= given;
         // Grant once, then animate the feedback without risking another inventory transfer.
         collectionOrigin = transform.position;
         collectionElapsed = 0f;
         IsCollecting = true;
+    }
+
+    private InventorySlotData Payload() => new InventorySlotData
+    {
+        item = item, count = count, ammoCount = ammoCount, attackModeIndex = attackModeIndex
+    };
+
+    public override bool TryInteract()
+    {
+        if (!IsInteractionAvailable || !IsInRange(InteractionPlayer) ||
+            SceneLoader.IsLoading || Time.timeScale <= 0f || !StateManager.Instance.IsGameplay ||
+            inventoryUI == null || player == null || player.IsDying) return false;
+        // Capacity may have changed since the periodic auto-collection attempt.
+        nextCollectionAttempt = 0f;
+        TryAutoCollect();
+        if (IsCollecting) return true;
+        if (!waitingForSwap) return false;
+
+        InventorySlotData incoming = Payload();
+        incoming.count = Mathf.Min(count, Mathf.Max(1, item.maxStackSize));
+        int taken = incoming.count;
+        if (!GameDataManager.Instance.Inventory.TrySwapWeaponPickup(incoming,
+            inventoryUI.GetEquippedWeaponIndex(), out int index, out InventorySlotData outgoing)) return false;
+
+        if (count > taken)
+        {
+            // Preserve the rest of an unusually large weapon drop as a separate pickup.
+            DroppedItem remainder = Instantiate(this, transform.position, Quaternion.identity, transform.parent);
+            remainder.temporaryRemainder = true;
+            remainder.Launch(item, transform.position, 0f, 0f, 0.01f, count - taken, player.transform);
+            remainder.ammoCount = ammoCount;
+            remainder.attackModeIndex = attackModeIndex;
+        }
+        inventoryUI.RefreshUI();
+        inventoryUI.SetEquippedWeapon(index);
+        if (outgoing != null)
+        {
+            item = outgoing.item;
+            count = outgoing.count;
+            ammoCount = outgoing.ammoCount;
+            attackModeIndex = outgoing.attackModeIndex;
+            itemRenderer.sprite = item.icon;
+            nextCollectionAttempt = Time.time + Mathf.Max(0.05f, collectionRetryInterval);
+        }
+        else
+        {
+            count = 0;
+            waitingForSwap = false;
+            collectionOrigin = transform.position;
+            collectionElapsed = 0f;
+            IsCollecting = true;
+        }
+        return true;
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        waitingForSwap = false;
+        if (temporaryRemainder) Destroy(gameObject);
     }
 
     private void UpdateCollectionMovement()

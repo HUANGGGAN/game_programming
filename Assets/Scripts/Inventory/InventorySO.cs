@@ -86,6 +86,46 @@ public class InventorySO : ScriptableObject
         RegisterOwnedWeapons();
     }
 
+    public bool TrySwapWeaponPickup(InventorySlotData incoming, int equippedIndex, out int selectedIndex, out InventorySlotData outgoing)
+    {
+        selectedIndex = -1; outgoing = null;
+        if (incoming == null || incoming.item is not WeaponSO || incoming.count <= 0 ||
+            incoming.count > Mathf.Max(1, incoming.item.maxStackSize)) return false;
+        EnsureDefaults();
+        if (weaponSlots.Length == 0) return false;
+        for (int i = 0; i < weaponSlots.Length; i++)
+            if (weaponSlots[i].item == null || weaponSlots[i].count <= 0) { selectedIndex = i; break; }
+        if (selectedIndex < 0) selectedIndex = equippedIndex >= 0 && equippedIndex < weaponSlots.Length ? equippedIndex : 0;
+        InventorySlotData slot = weaponSlots[selectedIndex];
+        if (slot.item != null && slot.count > 0)
+            outgoing = new InventorySlotData { item = slot.item, count = slot.count, ammoCount = slot.ammoCount, attackModeIndex = slot.attackModeIndex };
+        slot.item = incoming.item; slot.count = incoming.count; slot.ammoCount = incoming.ammoCount; slot.attackModeIndex = incoming.attackModeIndex;
+        itemAcquired?.Invoke(incoming.item);
+        return true;
+    }
+
+    public bool TryGiveWeaponInstance(InventorySlotData source, out int given)
+    {
+        given = 0;
+        if (source == null || source.item is not WeaponSO || source.count <= 0) return false;
+        EnsureDefaults();
+        int originalCount = source.count;
+        ItemSO acquired = source.item;
+        InventorySlotType[] types = { InventorySlotType.Weapon, InventorySlotType.Universal };
+        for (int pass = 0; pass < 2 && source.count > 0; pass++)
+            foreach (InventorySlotType type in types)
+                foreach (InventorySlotData slot in GetSlotsForType(type))
+                {
+                    if (source.count <= 0) break;
+                    bool empty = slot.item == null || slot.count <= 0;
+                    if (pass == 0 ? empty : !empty) continue;
+                    InventorySlotData.TryStackInto(source, slot);
+                }
+        given = originalCount - source.count;
+        if (given > 0) itemAcquired?.Invoke(acquired);
+        return given > 0;
+    }
+
     public void RegisterOwnedWeapons()
     {
         if (itemAcquired == null) return;
@@ -132,6 +172,8 @@ public class InventorySO : ScriptableObject
         return recovered;
     }
 
+    [SerializeField, Min(0)] private int universalCapacity = 12;
+    public void SetUniversalCapacity(int capacity) { universalCapacity = Mathf.Max(0, capacity); EnsureDefaults(); }
     public const int universalSlotCount = 12;
     public const int weaponSlotCount = 3;
     public const int armorSlotCount = 4;
@@ -148,7 +190,7 @@ public class InventorySO : ScriptableObject
 
     public void EnsureDefaults()
     {
-        EnsureSlotState(ref slots, universalSlotCount);
+        EnsureSlotState(ref slots, universalCapacity);
         EnsureSlotState(ref weaponSlots, weaponSlotCount);
         EnsureSlotState(ref armorSlots, armorSlotCount);
         EnsureSlotState(ref consumableSlots, consumableSlotCount);
@@ -461,6 +503,7 @@ public class InventorySO : ScriptableObject
         InventorySO preview = CreateInstance<InventorySO>();
         try
         {
+            preview.SetUniversalCapacity(slots.Length);
             preview.EnsureDefaults();
             CopySlotContents(slots, preview.slots);
             CopySlotContents(weaponSlots, preview.weaponSlots);

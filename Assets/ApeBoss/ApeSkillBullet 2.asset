@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: ApeSkillBullet 2
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBulletSO
   bulletId: 0
-  bulletSprite: {fileID: 2156130286732872039, guid: a6019da0b621ff11d888526c4826c94e, type: 3}
+  bulletSprite: {fileID: 3566520996712209345, guid: c42d681fce0cb034f81f74642591a50f, type: 3}
   preserveAngle: 0
   imageScale: {x: 1.2, y: 1.2}
   ParticleID: 0
   tint: {r: 0.08018869, g: 1, b: 0.9365196, a: 1}
-  spinningSpeed: 90
+  spinningSpeed: 0
   colliderSize: {x: 2, y: 2}
   damage: 13
   speed: 12

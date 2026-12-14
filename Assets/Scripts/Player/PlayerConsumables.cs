@@ -13,21 +13,23 @@ public class PlayerConsumables : MonoBehaviour
 
     private static readonly Dictionary<int, Action<Player>> handlers = new Dictionary<int, Action<Player>>
     {
-        { 1, target => target.Data.Heal(20f) },
-        { 2, target => target.Data.Heal(50f) },
-        { 3, target => target.Data.Heal(target.Data.maxHealth) },
-        { 4, target => target.Data.RestoreMP(30) },
-        { 5, target => target.Data.RestoreMP(70) },
-        { 6, target => target.Data.RestoreMP(target.Data.maxMP) },
-        { 7, target => target.ClearPositiveEffects() },
-        { 8, target => { target.ClearPositiveEffects(); target.Data.Heal(20f); target.Data.RestoreMP(20); } },
-        { 9, target => { target.ClearPositiveEffects(); target.Data.Heal(target.Data.maxHealth); target.Data.RestoreMP(target.Data.maxMP); } },
-        { 10, target => ApplyResistance(target, EffectRuntime.Fire, 1, 60f) },
-        { 11, target => ApplyResistance(target, EffectRuntime.Fire, 2, 60f) },
-        { 12, target => ApplyResistance(target, EffectRuntime.Fire, 4, 60f) },
-        { 13, target => ApplyResistance(target, EffectRuntime.Freeze, 1, 60f) },
-        { 14, target => ApplyResistance(target, EffectRuntime.Freeze, 2, 60f) },
-        { 15, target => ApplyResistance(target, EffectRuntime.Freeze, 4, 60f) }
+        { 101, target => target.Data.Heal(20f) },
+        { 102, target => target.Data.Heal(50f) },
+        { 103, target => target.Data.Heal(target.Data.maxHealth) },
+        { 201, target => target.Data.RestoreMP(30) },
+        { 202, target => target.Data.RestoreMP(70) },
+        { 203, target => target.Data.RestoreMP(target.Data.maxMP) },
+        { 301, target => target.ClearPositiveEffects() },
+        { 302, target => { target.ClearPositiveEffects(); target.Data.Heal(20f); target.Data.RestoreMP(20); } },
+        { 303, target => { target.ClearPositiveEffects(); target.Data.Heal(target.Data.maxHealth); target.Data.RestoreMP(target.Data.maxMP); } },
+        { 401, target => ApplyResistance(target, EffectRuntime.Fire, 1, 60f) },
+        { 402, target => ApplyResistance(target, EffectRuntime.Fire, 2, 60f) },
+        { 403, target => ApplyResistance(target, EffectRuntime.Fire, 4, 60f) },
+        { 501, target => ApplyResistance(target, EffectRuntime.Freeze, 1, 60f) },
+        { 502, target => ApplyResistance(target, EffectRuntime.Freeze, 2, 60f) },
+        { 503, target => ApplyResistance(target, EffectRuntime.Freeze, 4, 60f) },
+        { 311, target => target.PreventPositiveEffects(10f) },
+        { 321, target => { target.PreventPositiveEffects(60f); target.Data.Heal(target.Data.maxHealth); target.Data.RestoreMP(target.Data.maxMP); } }
     };
 
     private static void ApplyResistance(Player target, int effectID, int level, float duration)

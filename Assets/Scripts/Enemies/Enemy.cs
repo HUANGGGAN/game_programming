@@ -13,7 +13,8 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     [Header("Enemy Data")]
     [SerializeField] private EnemySO enemyData;
-    protected virtual EnemySO EnemyData => enemyData;
+    private EnemySO spawnDataOverride;
+    protected virtual EnemySO EnemyData => spawnDataOverride != null ? spawnDataOverride : enemyData;
     protected virtual int[] ResistanceAttributes => EnemyData != null ? EnemyData.resistances : null;
     protected virtual int[] WeaknessAttributes => EnemyData != null ? EnemyData.weaknesses : null;
     protected virtual int MaxEffectLevel => int.MaxValue;
@@ -37,11 +38,17 @@ public class EnemyChase : MonoBehaviour, IEffectSource
     protected float AttackVisualProgress => attackModule is EnemyAttackModule module ? module.Progress : 0f;
 
     public float SpawnStatMultiplier { get; private set; } = 1f;
-    public void ConfigureSpawnStats(float multiplier)
+    public bool IsElite { get; private set; }
+    public float SpawnDamageMultiplier => SpawnStatMultiplier * (IsElite ? 2f : 1f);
+    private Vector3 normalScale;
+    public void ConfigureElite(bool elite) => IsElite = elite && !IsBoss;
+    public void ConfigureSpawnStats(float multiplier, EnemySO dataOverride = null)
     {
+        IsElite = false;
+        spawnDataOverride = dataOverride;
         SpawnStatMultiplier = float.IsNaN(multiplier) || float.IsInfinity(multiplier) ? 1f : Mathf.Max(0.01f, multiplier);
     }
-    protected virtual float AttackDamage => Mathf.Round(damage * SpawnStatMultiplier);
+    protected virtual float AttackDamage => Mathf.Round(damage * SpawnDamageMultiplier);
     protected virtual float AttackKnockback => knockbackForce;
     protected virtual bool CanReceiveKnockback => true;
     public virtual bool IsBoss => false;
@@ -91,7 +98,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
     private float speed => EnemyData != null ? EnemyData.speed : 2.5f;
     private float attackInterval => EnemyData != null ? EnemyData.attackInterval : 1.2f;
     private float attackDuration => EnemyData != null ? EnemyData.attackDuration : 0.4f;
-    protected virtual float HealthCapacity => Mathf.Max(1f, Mathf.Round((EnemyData != null ? EnemyData.HP : 35f) * SpawnStatMultiplier));
+    protected virtual float HealthCapacity => Mathf.Max(1f, Mathf.Round((EnemyData != null ? EnemyData.HP : 35f) * SpawnStatMultiplier * (IsElite ? 3f : 1f)));
 
     private float maxHealth => HealthCapacity;
 
@@ -128,6 +135,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     protected virtual void Awake()
     {
+        normalScale = transform.localScale;
         agent = GetComponent<NavMeshAgent>();
         body = GetComponent<Rigidbody2D>();
         if (body == null)
@@ -160,6 +168,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     protected virtual void OnEnable()
     {
+        transform.localScale = normalScale * (IsElite ? 2f : 1f);
         if (isDying)
         {
             for (int i = 0; i < deathColliders.Length; i++)
@@ -655,7 +664,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
         PerformDeathEffect();
         ClearEffects();
         Player playerComponent = player != null ? player.GetComponentInParent<Player>() : null;
-        int money = EnemyData != null ? EnemyData.money : 1;
+        int money = (EnemyData != null ? EnemyData.money : 1) * (IsElite ? 3 : 1);
         if (!GrantDeathRewards) money = 0;
         playerComponent?.addMoney(money);
         if (GrantDeathRewards && playerComponent != null && playerComponent.Data != null) playerComponent.Data.AddKill();
@@ -703,7 +712,7 @@ public class EnemyChase : MonoBehaviour, IEffectSource
             BulletPool.Instance == null || !BulletPool.Instance.CanFireEnemyBullet) return;
 
         BulletPool.Instance.ScheduleDeathBurst(EnemyData.deathEffectBullet, transform.position, this,
-            Mathf.Max(0f, EnemyData.deathEffectDelay), SpawnStatMultiplier);
+            Mathf.Max(0f, EnemyData.deathEffectDelay), SpawnDamageMultiplier);
     }
 
     protected virtual IEnumerator DeactivateAfterDeath()
@@ -724,6 +733,8 @@ public class EnemyChase : MonoBehaviour, IEffectSource
 
     protected virtual void OnDisable()
     {
+        transform.localScale = normalScale;
+        IsElite = false;
         EnemyFeedbackPool.Unregister(this);
         SpawnStatMultiplier = 1f;
         CancelAttack();

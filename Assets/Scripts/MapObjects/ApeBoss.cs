@@ -191,8 +191,9 @@ public partial class ApeBoss : EnemyChase
             if (amount <= 0f || (sourceId != 0 && !CanTakeDamageFromSource(sourceId, sourceDuration))) return false;
             bool fire = EnergyShieldGlow.IsFire(attributes);
             if (iceShield != null) iceShield.Flash(fire);
-            if (!fire) return false;
-            float lost = Mathf.Min(shieldHealth, amount);
+            float multiplier = EnergyShieldGlow.DamageMultiplier(attributes);
+            if (multiplier <= 0f) return false;
+            float lost = Mathf.Min(shieldHealth, amount * multiplier);
             shieldHealth -= lost;
             EnemyFeedbackPool.Damaged(this, lost, isCritical, attributes);
             if (shieldHealth <= 0f)

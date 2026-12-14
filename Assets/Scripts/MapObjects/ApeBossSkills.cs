@@ -65,6 +65,9 @@ public partial class ApeBoss
         [Min(0.1f)] public float stuckTimeout = 1.25f;
         [Min(0.01f)] public float progressDistance = 0.2f;
         public Sprite spinImage, throwImage;
+        [Tooltip("Looped in order while spinning. Leave empty to use Spin Image.")]
+        public Sprite[] spinFrames = new Sprite[8];
+        [Min(0.1f)] public float spinFramesPerSecond = 12f;
         public EnemyBulletSO bullet;
     }
     [Header("Skills - Jump")]
@@ -83,7 +86,7 @@ public partial class ApeBoss
     private GameObject shieldBreakEffectVisual;
     private bool shieldBreakStunned;
     private float shieldBreakStunEndsAt;
-    [SerializeField, TextArea] private string shieldTutorialText = "冰盾能阻擋非火屬性攻擊。\n請使用火屬性武器擊破冰盾！";
+    [SerializeField, TextArea] private string shieldTutorialText = "冰盾受到火屬性攻擊時承受完整傷害，其他攻擊只造成25%傷害，水／冰屬性攻擊無效。\n請使用火屬性武器擊破冰盾！";
     private float shieldExpiresAt = float.PositiveInfinity;
     private bool shieldTutorialRequested;
     [SerializeField, Min(1f)] private float shieldHP = 100f;
@@ -547,7 +550,7 @@ public partial class ApeBoss
     private IEnumerator SpinAttack()
     {
         spinActive = true;
-        SetImage(spin.spinImage);
+        SetSpinFrame(0f);
         spinCollider.enabled = true;
         float age = 0f, nextHit = 0f, stuckAge = 0f;
         Vector3 progressOrigin = transform.position;
@@ -555,6 +558,7 @@ public partial class ApeBoss
         TrySpinDestination(out destination);
         while (age < Mathf.Max(0.01f, spin.duration))
         {
+            SetSpinFrame(age);
             if (Time.deltaTime > 0f && age >= nextHit && HitsPlayer(spinCollider, out Player target))
             {
                 DamagePlayer(target, spin.damage, spin.knockbackForce);
@@ -585,6 +589,17 @@ public partial class ApeBoss
         SetImage(spin.throwImage);
         yield return Wait(0.25f);
         Fire(IsSecondStage && secondStageSpinBullet != null ? secondStageSpinBullet : spin.bullet);
+    }
+
+    private void SetSpinFrame(float elapsed)
+    {
+        Sprite image = spin.spinImage;
+        if (spin.spinFrames != null && spin.spinFrames.Length > 0)
+        {
+            int index = Mathf.FloorToInt(elapsed * Mathf.Max(0.1f, spin.spinFramesPerSecond)) % spin.spinFrames.Length;
+            if (spin.spinFrames[index] != null) image = spin.spinFrames[index];
+        }
+        SetImage(image);
     }
     private IEnumerator NormalThrow()
     {

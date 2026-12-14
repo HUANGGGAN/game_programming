@@ -204,7 +204,9 @@ public class PlayerShooter2D : MonoBehaviour
             lazerAttack.HideImmediate();
             return;
         }
-        if (waterBlocksAttacks)
+        // MP recovery can end the hand fallback without changing the equipped weapon.
+        // Clear its preview before the ranged-weapon path returns without drawing melee.
+        if (waterBlocksAttacks || (equippedWeapon is not MeleeSO && !meleeAttack.IsAttacking))
             meleeAttack.HideRange();
         UpdateWeaponFrames();
         bool firingLazer = !NeedsDefaultMelee && !IsSpecialInputHeld && !waterBlocksAttacks && equippedWeapon is LazerSO && shootingEnabled && !isReloading && Time.timeScale > 0f &&

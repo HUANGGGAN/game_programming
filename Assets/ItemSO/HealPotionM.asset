@@ -21,5 +21,5 @@ MonoBehaviour:
   description: "\u6062\u5FA950HP"
   minPiece: 0
   maxPiece: 0
-  id: 2
+  id: 102
   cooldown: 1

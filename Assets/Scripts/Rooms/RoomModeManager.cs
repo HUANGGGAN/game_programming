@@ -16,6 +16,20 @@ public class RoomModeManager : MonoBehaviour
     public static bool IsRoomMode => GameDataManager.Instance != null && GameDataManager.Instance.ActiveLevel == GameplayLevel.Room;
     private static readonly Dictionary<string, RoomProgress> saved = new Dictionary<string, RoomProgress>();
     public RoomController home;
+    [Serializable] public class EnemyDataOverride
+    {
+        public GameObject prefab;
+        public EnemySO roomData;
+    }
+    [Header("Room Mode Enemy Data")]
+    [SerializeField, Tooltip("Optional overrides for prefab-based room waves. Original prefab data is used when no override is assigned.")]
+    private List<EnemyDataOverride> enemyDataOverrides = new List<EnemyDataOverride>();
+    public EnemySO GetEnemyDataOverride(GameObject prefab)
+    {
+        foreach (EnemyDataOverride entry in enemyDataOverrides)
+            if (entry != null && entry.prefab == prefab && entry.roomData != null) return entry.roomData;
+        return null;
+    }
     [Header("Enemy Spawn Warning")]
     public SpawnMarkerPool spawnMarkerPool;
     [Min(0.01f)] public float spawnWarningDuration = 1f;
@@ -72,6 +86,8 @@ public class RoomModeManager : MonoBehaviour
     private bool travelling;
 
     public RoomController CurrentRoom { get; private set; }
+    public bool IsRoomDiscovered(string roomID) => !string.IsNullOrWhiteSpace(roomID) &&
+        rooms.TryGetValue(roomID, out RoomController room) && room != null && room.Cleared;
     public bool IsActiveEncounter => CurrentRoom != null && CurrentRoom.State == RoomState.Active;
     public static void NewRun() => saved.Clear();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -94,10 +110,12 @@ public class RoomModeManager : MonoBehaviour
         if (travelling || SceneLoader.IsLoading) return;
         if (player == null) player = FindFirstObjectByType<Player>();
         if (player == null || player.IsDying) return;
+        // Spawn areas constrain enemy placement, not the lifetime of an ongoing encounter.
+        // Keep ownership until completion or an explicit death/cancellation/portal transition.
+        if (IsActiveEncounter) return;
         RoomController containing = null;
         foreach (RoomController room in rooms.Values) if (room.Contains(player.transform.position)) { containing = room; break; }
-        if (containing == CurrentRoom) return;
-        if (CurrentRoom != null && CurrentRoom.State == RoomState.Active) CurrentRoom.Abort();
+        if (containing == null || containing == CurrentRoom) return;
         CurrentRoom = containing;
         if (CurrentRoom != null)
         {
@@ -117,11 +135,9 @@ public class RoomModeManager : MonoBehaviour
     public void Travel(RoomController destination, Transform arrival, float minimumTime = 0f, Action<float> progress = null, Action finished = null, Func<bool> canContinue = null)
     {
         if (travelling || destination == null || player == null || player.IsDying || IsActiveEncounter) { finished?.Invoke(); return; }
-        Vector3 point = arrival != null ? arrival.position : destination.EntryPosition;
-        if (destination.Progress == null || !destination.Contains(point))
+        if (destination.Progress == null)
         {
-            Debug.LogError(destination.Progress == null ? "Portal destination is not registered under RoomModeManager."
-                : "Portal arrival is outside the destination room. Assign Spawn Area for normal rooms, or Home Area / an active Home Region for Home.", destination);
+            Debug.LogError("Portal destination is not registered under RoomModeManager.", destination);
             finished?.Invoke(); return;
         }
         StartCoroutine(TravelRoutine(destination, arrival, minimumTime, progress, finished, canContinue));

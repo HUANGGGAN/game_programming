@@ -109,7 +109,7 @@ public class InventoryUIController : MonoBehaviour
             playerShooter = FindFirstObjectByType<PlayerShooter2D>();
 
         universalSlots = CreateSlots(universalSlotGridTransform, SlotPrefab,
-            InventorySlotType.Universal, InventorySO.universalSlotCount);
+            InventorySlotType.Universal, inventoryData != null ? inventoryData.slots.Length : InventorySO.universalSlotCount);
         weaponSlots = CreateSlots(weaponSlotGridTransform, SlotPrefab,
             InventorySlotType.Weapon, InventorySO.weaponSlotCount);
         armorSlots = CreateSlots(armorSlotGridTransform, SlotPrefab,

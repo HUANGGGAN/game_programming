@@ -116,6 +116,6 @@ public sealed class EnemyRangedAttackModule : EnemyAttackModule
         EnemyBullet projectile = BulletPool.Instance.GetEnemyBullet(bullet);
         if (projectile != null)
             projectile.Launch(owner.transform.position, (Vector2)target.position - (Vector2)owner.transform.position,
-                owner, target.position, owner.SpawnStatMultiplier);
+                owner, target.position, owner.SpawnDamageMultiplier);
     }
 }
